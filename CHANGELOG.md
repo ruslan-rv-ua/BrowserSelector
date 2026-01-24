@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-01-24
+
 ### Changed
 - **BREAKING**: Simplified configuration format - removed `arguments` field, now command and arguments are combined in single `command` field
   - Old format: `{"name": "Chrome", "command": "chrome.exe", "arguments": "{url}"}`
