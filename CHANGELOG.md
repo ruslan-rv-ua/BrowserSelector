@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A negative `defaultCommandIndex` in `config.json` is rejected instead of being used as an index
 - Possible crash when a key reached a button before the window finished initializing
 - The default "Copy to Clipboard" command no longer copies a trailing space along with the URL (`echo {url}| clip`). Existing `config.json` files are left untouched — edit the command by hand to pick this up
+- `README.md` matches the shipped program again: the clipboard command is documented as `echo {url}| clip` (with a note on why there is no space before the pipe), the example configuration shows the `defaultCommandIndex` the program actually writes, and the command-line section no longer offers a `file://` URL as an example — that scheme is now refused
 
 ### Changed
 - "Set as default browser" goes straight to the Windows default-apps settings page. It previously first tried an undocumented shell32 export, which on current Windows reports success without changing anything — and the code took that at its word, so the button could appear to do nothing at all
