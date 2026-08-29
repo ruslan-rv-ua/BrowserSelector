@@ -17,8 +17,10 @@ BOOL IsRegisteredAsBrowser(void);
 // Check if application is the default browser for http/https
 BOOL IsDefaultBrowser(void);
 
-// Set application as default browser (requires prior registration)
-// Returns TRUE on success
-BOOL SetAsDefaultBrowser(void);
+// Ask the user to make this application the default browser (requires prior
+// registration). Windows only lets the user do this, so it opens the
+// default-apps settings page; call IsDefaultBrowser() afterwards to find out
+// what they chose.
+void SetAsDefaultBrowser(void);
 
 #endif // REGISTRY_H

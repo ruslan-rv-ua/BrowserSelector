@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The default "Copy to Clipboard" command no longer copies a trailing space along with the URL (`echo {url}| clip`). Existing `config.json` files are left untouched — edit the command by hand to pick this up
 
 ### Changed
+- "Set as default browser" goes straight to the Windows default-apps settings page. It previously first tried an undocumented shell32 export, which on current Windows reports success without changing anything — and the code took that at its word, so the button could appear to do nothing at all
 - Keyboard handling for the list and the two buttons uses the comctl32 v6 `SetWindowSubclass` API, which keeps the original window procedure per window instead of in file-scope globals
 - Build: header dependencies are tracked, so editing a header rebuilds every file that includes it; `release` and `debug` are safe under `make -j`; the debug build is statically linked again
 - CI actions moved to the Node 24 runtime (`actions/checkout` v7, `actions/upload-artifact` v7, `softprops/action-gh-release` v3)

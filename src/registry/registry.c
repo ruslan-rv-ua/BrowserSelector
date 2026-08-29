@@ -217,40 +217,21 @@ BOOL IsDefaultBrowser(void) {
     return FALSE;
 }
 
-BOOL SetAsDefaultBrowser(void) {
-    // Try IApplicationAssociationRegistrationUI for Windows 8+
-    // This will trigger the Windows dialog to set default browser
-    
-    typedef HRESULT (WINAPI *LaunchAdvancedAssociationUIProc)(LPCWSTR);
-    
-    HMODULE hShell32 = LoadLibraryA("shell32.dll");
-    if (hShell32) {
-        // Try the undocumented API that shows the protocol selection dialog
-        LaunchAdvancedAssociationUIProc pLaunchUI =
-            (LaunchAdvancedAssociationUIProc)(uintptr_t)GetProcAddress(hShell32,
-                (LPCSTR)MAKEINTRESOURCEA(144)); // Ordinal 144
-        
-        if (pLaunchUI) {
-            // This shows a mini dialog to set default for HTTP/HTTPS
-            HRESULT hr = pLaunchUI(L"http");
-            FreeLibrary(hShell32);
-            
-            if (SUCCEEDED(hr)) {
-                // Give Windows time to process
-                Sleep(500);
-                return IsDefaultBrowser();
-            }
-        }
-        FreeLibrary(hShell32);
-    }
-    
-    // Fallback: Open Windows Settings
+void SetAsDefaultBrowser(void) {
+    // Windows does not let an application make itself the default browser --
+    // the user has to confirm the change -- so point them at the Settings page
+    // that does it.
+    //
+    // A shell32 export at ordinal 144 used to open a smaller per-protocol
+    // dialog and was tried first. It is undocumented and may be withdrawn
+    // without notice, and when it returned success without the default
+    // actually changing this function returned early, leaving the button
+    // apparently doing nothing. Going straight to Settings is the reliable
+    // path.
     MessageBoxW(NULL,
         I18n_GetStringW(IDS_SET_DEFAULT_MSG),
         I18n_GetStringW(IDS_SET_DEFAULT_TITLE),
         MB_OK | MB_ICONINFORMATION);
-    
-    ShellExecuteA(NULL, "open", "ms-settings:defaultapps", NULL, NULL, SW_SHOW);
-    
-    return FALSE;
+
+    ShellExecuteW(NULL, L"open", L"ms-settings:defaultapps", NULL, NULL, SW_SHOW);
 }
