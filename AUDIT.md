@@ -77,8 +77,14 @@ buffer.
 The probability is low — `ProgId` values are short and Windows writes them — but
 the guarantee is missing rather than merely unlikely.
 
-These two reads are also the last ANSI registry calls left: writes were moved to
-the wide API when UTF-8 handling landed, so the module is now inconsistent.
+The module is inconsistent about this more broadly: `SetRegistryValue` was moved
+to `RegCreateKeyExW`/`RegSetValueExW` when UTF-8 handling landed, while
+`RegDeleteTreeA`, `RegOpenKeyExA` and `RegDeleteValueA` remain
+([`registry.c:48`](src/registry/registry.c#L48),
+[`153`](src/registry/registry.c#L153), [`173`](src/registry/registry.c#L173),
+[`189`](src/registry/registry.c#L189), [`201`](src/registry/registry.c#L201)).
+Those are harmless — every key path they take is an ASCII literal — so they are
+a tidiness matter, unlike the two reads above.
 
 **Direction:** move both reads to `RegQueryValueExW`, verify the returned type is
 `REG_SZ`, and terminate the buffer explicitly using the returned size.
@@ -103,28 +109,6 @@ committed suite would stop from recurring.
 the existing CI workflow. No framework is needed — a `main` that asserts and
 returns non-zero is enough for logic at this scale.
 
----
-
-## 6. Minor items — LOW
-
-- **Window subclassing via global `WNDPROC` pointers**
-  ([`src/ui/mainwindow.c:20-22`](src/ui/mainwindow.c#L20-L22)). The comctl32 v6
-  `SetWindowSubclass` / `RemoveWindowSubclass` pair carries per-window state and
-  removes the need for file-scope globals.
-- **Dead declarations**: `I18n_GetStringA` ([`src/i18n/i18n.h:107`](src/i18n/i18n.h#L107))
-  has no callers, and `CONFIG_FILE_NOT_FOUND` ([`src/config/config.h:14`](src/config/config.h#L14))
-  is never returned — a missing file is created silently instead.
-- **Undocumented shell32 ordinal 144**
-  ([`src/registry/registry.c:231`](src/registry/registry.c#L231)) is used to open
-  the default-application dialog. It is unsupported and may disappear; the
-  `ms-settings:defaultapps` fallback below it is the reliable path.
-- **`AGENTS.MD` is 44 KB**, which is a large amount of context to load for every
-  agent session. Worth trimming to what is still accurate and load-bearing.
-- **`debug_executor.log`** sits in the working tree. It is covered by
-  `.gitignore`, so it is untracked, but it serves no purpose.
-
----
-
 ## Already fixed
 
 Recorded so these are not re-reported. All are on `develop`, each in its own
@@ -133,6 +117,11 @@ branch merged with `--no-ff`; user-visible entries are also in
 
 | Finding | Commit |
 |---|---|
+| Window subclassing through file-scope `WNDPROC` globals | `9585cd3` |
+| Dead `I18n_GetStringA` and `CONFIG_FILE_NOT_FOUND` declarations | `5543755` |
+| Undocumented shell32 ordinal 144 in `SetAsDefaultBrowser` | `6333b31` |
+| `AGENTS.MD` grown to 44 KB of stale specification | `07098bf` |
+| Stray `debug_executor.log` in the working tree | removed, untracked |
 | Caret escaping leaked into the URL when `{url}` was wrapped in quotes | `dd7ba93` |
 | Command injection via URL, and silent truncation of long command lines | `298a903` |
 | URLs truncated at the first `&` (every query string) | `298a903` |
