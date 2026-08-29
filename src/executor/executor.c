@@ -1,5 +1,6 @@
 #include "executor.h"
 #include "../i18n/i18n.h"
+#include "../util/utf8.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -120,16 +121,29 @@ int ExecuteCommand(const Command* command, const char* url) {
     }
     snprintf(fullCmd, fullSize, "%s%s", prefix, cmdLine);
 
+    // The command line is UTF-8 (config strings come from cJSON, the URL from
+    // the wide command line); convert it and launch via the wide API so
+    // non-ASCII characters survive on any system code page.
+    wchar_t* wideFullCmd = (wchar_t*)malloc(fullSize * sizeof(wchar_t));
+    if (!wideFullCmd || !Utf8ToWide(fullCmd, wideFullCmd, (int)fullSize)) {
+        free(wideFullCmd);
+        free(fullCmd);
+        free(cmdLine);
+        MessageBoxW(NULL, I18n_GetStringW(IDS_MEMORY_ERROR),
+                   I18n_GetStringW(IDS_ERROR), MB_OK | MB_ICONERROR);
+        return 0;
+    }
+
     // Launch process
-    STARTUPINFOA si;
+    STARTUPINFOW si;
     PROCESS_INFORMATION pi;
     ZeroMemory(&si, sizeof(si));
     ZeroMemory(&pi, sizeof(pi));
     si.cb = sizeof(si);
-    
-    BOOL success = CreateProcessA(
+
+    BOOL success = CreateProcessW(
         NULL,           // lpApplicationName
-        fullCmd,        // lpCommandLine
+        wideFullCmd,    // lpCommandLine
         NULL,           // lpProcessAttributes
         NULL,           // lpThreadAttributes
         FALSE,          // bInheritHandles
@@ -139,19 +153,21 @@ int ExecuteCommand(const Command* command, const char* url) {
         &si,            // lpStartupInfo
         &pi             // lpProcessInformation
     );
-    
+    DWORD lastError = GetLastError();
+
     if (success) {
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
     } else {
         wchar_t error[1024];
-        wchar_t wideCmd[MAX_PATH];
-        MultiByteToWideChar(CP_ACP, 0, command->command, -1, wideCmd, MAX_PATH);
-        
-        swprintf(error, 1024, I18n_GetStringW(IDS_LAUNCH_FAILED), wideCmd, GetLastError());
+        wchar_t wideCmd[MAX_COMMAND_LENGTH];
+        Utf8ToWide(command->command, wideCmd, MAX_COMMAND_LENGTH);
+
+        swprintf(error, 1024, I18n_GetStringW(IDS_LAUNCH_FAILED), wideCmd, lastError);
         MessageBoxW(NULL, error, I18n_GetStringW(IDS_ERROR), MB_OK | MB_ICONERROR);
     }
 
+    free(wideFullCmd);
     free(fullCmd);
     free(cmdLine);
 

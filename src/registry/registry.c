@@ -1,5 +1,7 @@
 #include "registry.h"
 #include "../i18n/i18n.h"
+#include "../config/config.h"
+#include "../util/utf8.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -9,18 +11,36 @@
 #define APP_NAME "BrowserSelector"
 #define APP_DESC "Browser Selector"
 
+// subKey/valueName are ASCII constants; value may contain the exe path,
+// which is UTF-8 — write through the wide API so non-ASCII paths land in
+// the registry intact.
 static BOOL SetRegistryValue(HKEY hKey, const char* subKey, const char* valueName, const char* value) {
+    wchar_t wideSubKey[256];
+    wchar_t wideValueName[64];
+    wchar_t wideValue[MAX_PATH + 64];
+
+    if (!Utf8ToWide(subKey, wideSubKey, 256)) {
+        return FALSE;
+    }
+    if (valueName && *valueName) {
+        if (!Utf8ToWide(valueName, wideValueName, 64)) {
+            return FALSE;
+        }
+    }
+    Utf8ToWide(value, wideValue, MAX_PATH + 64);  // value may legitimately be ""
+
     HKEY hSubKey;
-    LONG result = RegCreateKeyExA(hKey, subKey, 0, NULL, 
+    LONG result = RegCreateKeyExW(hKey, wideSubKey, 0, NULL,
                                    REG_OPTION_NON_VOLATILE, KEY_WRITE, NULL, &hSubKey, NULL);
     if (result != ERROR_SUCCESS) {
         return FALSE;
     }
-    
-    result = RegSetValueExA(hSubKey, valueName, 0, REG_SZ, 
-                           (const BYTE*)value, (DWORD)(strlen(value) + 1));
+
+    result = RegSetValueExW(hSubKey, (valueName && *valueName) ? wideValueName : NULL,
+                            0, REG_SZ, (const BYTE*)wideValue,
+                            (DWORD)((wcslen(wideValue) + 1) * sizeof(wchar_t)));
     RegCloseKey(hSubKey);
-    
+
     return result == ERROR_SUCCESS;
 }
 
@@ -29,7 +49,7 @@ static BOOL DeleteRegistryKey(HKEY hKey, const char* subKey) {
 }
 
 BOOL RegisterAsBrowser(const char* exePath) {
-    char command[MAX_PATH + 10];
+    char command[UTF8_PATH_SIZE + 16];
     snprintf(command, sizeof(command), "\"%s\" \"%%1\"", exePath);
     
     // Register URL protocol handler

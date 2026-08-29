@@ -1,5 +1,6 @@
 #include "commandeditor.h"
 #include "../i18n/i18n.h"
+#include "../util/utf8.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,7 +34,9 @@ LRESULT CALLBACK CommandEditorProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
                 10, 15, 60, 20, hwnd, NULL, cs->hInstance, NULL);
             SendMessage(label, WM_SETFONT, (WPARAM)hFont, TRUE);
             
-            HWND nameEdit = CreateWindowExA(WS_EX_CLIENTEDGE, "EDIT", data->command->name,
+            wchar_t wideText[MAX_COMMAND_LENGTH];
+            Utf8ToWide(data->command->name, wideText, MAX_NAME_LENGTH);
+            HWND nameEdit = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", wideText,
                 WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL,
                 80, 12, 280, 24, hwnd, (HMENU)ID_NAME_EDIT, cs->hInstance, NULL);
             SendMessage(nameEdit, WM_SETFONT, (WPARAM)hFont, TRUE);
@@ -45,7 +48,8 @@ LRESULT CALLBACK CommandEditorProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
                 10, 50, 60, 20, hwnd, NULL, cs->hInstance, NULL);
             SendMessage(label, WM_SETFONT, (WPARAM)hFont, TRUE);
             
-            HWND cmdEdit = CreateWindowExA(WS_EX_CLIENTEDGE, "EDIT", data->command->command,
+            Utf8ToWide(data->command->command, wideText, MAX_COMMAND_LENGTH);
+            HWND cmdEdit = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", wideText,
                 WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL,
                 80, 47, 280, 24, hwnd, (HMENU)ID_COMMAND_EDIT, cs->hInstance, NULL);
             SendMessage(cmdEdit, WM_SETFONT, (WPARAM)hFont, TRUE);
@@ -79,12 +83,18 @@ LRESULT CALLBACK CommandEditorProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             
             switch (LOWORD(wParam)) {
                 case ID_OK_BTN: {
-                    // Validate and save
+                    // Validate and save. Read wide text and store it as UTF-8;
+                    // WideToUtf8 truncates safely if the UTF-8 form is longer
+                    // than the storage (multi-byte characters).
+                    wchar_t wideName[MAX_NAME_LENGTH];
+                    wchar_t wideCmd[MAX_COMMAND_LENGTH];
                     char name[MAX_NAME_LENGTH];
                     char cmd[MAX_COMMAND_LENGTH];
-                    
-                    GetDlgItemTextA(hwnd, ID_NAME_EDIT, name, MAX_NAME_LENGTH);
-                    GetDlgItemTextA(hwnd, ID_COMMAND_EDIT, cmd, MAX_COMMAND_LENGTH);
+
+                    GetDlgItemTextW(hwnd, ID_NAME_EDIT, wideName, MAX_NAME_LENGTH);
+                    GetDlgItemTextW(hwnd, ID_COMMAND_EDIT, wideCmd, MAX_COMMAND_LENGTH);
+                    WideToUtf8(wideName, name, sizeof(name));
+                    WideToUtf8(wideCmd, cmd, sizeof(cmd));
                     
                     // Trim whitespace
                     char* p = name;

@@ -2,6 +2,9 @@
 #define CONFIG_H
 
 #define MAX_PATH_LENGTH 260
+// Paths are stored as UTF-8, where one character can take up to 3 bytes
+// for a path of MAX_PATH UTF-16 code units
+#define UTF8_PATH_SIZE (260 * 3)
 #define MAX_NAME_LENGTH 100
 #define MAX_COMMAND_LENGTH 512
 #define MAX_COMMANDS 50

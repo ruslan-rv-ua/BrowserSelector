@@ -1,4 +1,5 @@
 #include "config.h"
+#include "../util/utf8.h"
 #include "../../include/cJSON.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,10 +10,20 @@ void GetConfigPath(const char* exePath, char* configPath) {
     const char* lastSlash = strrchr(exePath, '\\');
     if (lastSlash) {
         int dirLen = (int)(lastSlash - exePath + 1);
-        snprintf(configPath, MAX_PATH, "%.*sconfig.json", dirLen, exePath);
+        snprintf(configPath, UTF8_PATH_SIZE, "%.*sconfig.json", dirLen, exePath);
     } else {
-        snprintf(configPath, MAX_PATH, "config.json");
+        snprintf(configPath, UTF8_PATH_SIZE, "config.json");
     }
+}
+
+// fopen takes an ANSI path on Windows; go through UTF-16 so paths with
+// non-ASCII characters work regardless of the system code page
+static FILE* OpenUtf8Path(const char* path, const wchar_t* mode) {
+    wchar_t widePath[MAX_PATH];
+    if (!Utf8ToWide(path, widePath, MAX_PATH)) {
+        return NULL;
+    }
+    return _wfopen(widePath, mode);
 }
 
 // Serialize and write atomically: write to a temp file next to the target,
@@ -23,21 +34,29 @@ static int WriteJsonToFile(cJSON* json, const char* configPath) {
         return 0;
     }
 
-    char tempPath[MAX_PATH + 8];
+    char tempPath[UTF8_PATH_SIZE + 8];
     snprintf(tempPath, sizeof(tempPath), "%s.tmp", configPath);
 
+    wchar_t wideTempPath[MAX_PATH + 8];
+    wchar_t wideConfigPath[MAX_PATH];
+    if (!Utf8ToWide(tempPath, wideTempPath, MAX_PATH + 8) ||
+        !Utf8ToWide(configPath, wideConfigPath, MAX_PATH)) {
+        cJSON_free(jsonString);
+        return 0;
+    }
+
     int success = 0;
-    FILE* file = fopen(tempPath, "w");
+    FILE* file = _wfopen(wideTempPath, L"w");
     if (file) {
         success = fputs(jsonString, file) >= 0;
         if (fclose(file) != 0) {
             success = 0;
         }
         if (success) {
-            success = MoveFileExA(tempPath, configPath, MOVEFILE_REPLACE_EXISTING) != 0;
+            success = MoveFileExW(wideTempPath, wideConfigPath, MOVEFILE_REPLACE_EXISTING) != 0;
         }
         if (!success) {
-            remove(tempPath);
+            _wremove(wideTempPath);
         }
     }
 
@@ -94,15 +113,15 @@ int CreateDefaultConfig(const char* configPath) {
 
 int LoadConfig(const char* exePath, Configuration* config) {
     // Get config.json path
-    char configPath[MAX_PATH];
+    char configPath[UTF8_PATH_SIZE];
     GetConfigPath(exePath, configPath);
-    
+
     // Try to open file
-    FILE* file = fopen(configPath, "r");
+    FILE* file = OpenUtf8Path(configPath, L"r");
     if (!file) {
         // File doesn't exist - silently create default configuration
         if (CreateDefaultConfig(configPath)) {
-            file = fopen(configPath, "r");
+            file = OpenUtf8Path(configPath, L"r");
             if (!file) return CONFIG_READ_ERROR;
         } else {
             return CONFIG_READ_ERROR;
@@ -194,7 +213,7 @@ int LoadConfig(const char* exePath, Configuration* config) {
 
 int SaveConfig(const char* exePath, const Configuration* config) {
     // Get config.json path
-    char configPath[MAX_PATH];
+    char configPath[UTF8_PATH_SIZE];
     GetConfigPath(exePath, configPath);
     
     // Create JSON object

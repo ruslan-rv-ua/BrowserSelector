@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <shellapi.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -7,44 +8,39 @@
 #include "ui/mainwindow.h"
 #include "registry/registry.h"
 #include "i18n/i18n.h"
+#include "util/utf8.h"
 
-// Parse command line to extract URL
-static char* ParseCommandLine(LPSTR lpCmdLine) {
-    if (!lpCmdLine || strlen(lpCmdLine) == 0) {
+// Extract the URL (first argument) from the command line as UTF-8.
+// The ANSI lpCmdLine would mangle non-ASCII URLs, so parse the wide
+// command line instead. Returns a malloc'd string or NULL.
+static char* GetUrlArgument(void) {
+    int argc = 0;
+    LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    if (!argv) {
         return NULL;
     }
-    
-    char* url = lpCmdLine;
-    
-    // Skip leading spaces
-    while (*url == ' ') url++;
-    
-    if (*url == '\0') {
-        return NULL;
-    }
-    
-    // Handle quoted string
-    if (*url == '"') {
-        url++;
-        char* end = strchr(url, '"');
-        if (end) {
-            *end = '\0';
-        }
-    } else {
-        // Find end of argument (space or end of string)
-        char* end = strchr(url, ' ');
-        if (end) {
-            *end = '\0';
+
+    char* url = NULL;
+    if (argc > 1 && argv[1][0] != L'\0') {
+        int size = WideCharToMultiByte(CP_UTF8, 0, argv[1], -1, NULL, 0, NULL, NULL);
+        if (size > 0) {
+            url = (char*)malloc((size_t)size);
+            if (url && WideCharToMultiByte(CP_UTF8, 0, argv[1], -1, url, size, NULL, NULL) <= 0) {
+                free(url);
+                url = NULL;
+            }
         }
     }
-    
-    return strlen(url) > 0 ? url : NULL;
+
+    LocalFree(argv);
+    return url;
 }
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, 
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
                    LPSTR lpCmdLine, int nCmdShow) {
     (void)hPrevInstance;  // Unused
-    
+    (void)lpCmdLine;      // Parsed via GetCommandLineW instead
+
     // Initialize i18n (must be first to load localized strings)
     I18n_Init(hInstance);
     
@@ -54,13 +50,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     icc.dwICC = ICC_WIN95_CLASSES;
     InitCommonControlsEx(&icc);
     
-    // Get executable path
-    char exePath[MAX_PATH];
-    GetModuleFileNameA(NULL, exePath, MAX_PATH);
-    
+    // Get executable path (UTF-8)
+    wchar_t exePathW[MAX_PATH];
+    GetModuleFileNameW(NULL, exePathW, MAX_PATH);
+    char exePath[UTF8_PATH_SIZE];
+    WideToUtf8(exePathW, exePath, sizeof(exePath));
+
     // Parse command line
-    char* arg = ParseCommandLine(lpCmdLine);
-    
+    char* arg = GetUrlArgument();
+
     // Load configuration
     Configuration config;
     int loadResult = LoadConfig(exePath, &config);
@@ -74,7 +72,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         
         if (result == IDYES) {
             // User chose to create new config
-            char configPath[MAX_PATH];
+            char configPath[UTF8_PATH_SIZE];
             GetConfigPath(exePath, configPath);
             if (!CreateDefaultConfig(configPath)) {
                 MessageBoxW(NULL, I18n_GetStringW(IDS_CONFIG_CREATE_FAILED), 
@@ -106,8 +104,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
             I18n_GetStringW(IDS_NO_BROWSERS_TITLE), MB_OK | MB_ICONINFORMATION);
     }
     
-    // Create main window
+    // Create main window (it keeps its own copy of the URL)
     HWND hwnd = CreateMainWindow(hInstance, &config, arg, exePath);
+    free(arg);
     if (!hwnd) {
         MessageBoxW(NULL, I18n_GetStringW(IDS_WINDOW_CREATE_FAILED), 
                    I18n_GetStringW(IDS_ERROR), MB_OK | MB_ICONERROR);

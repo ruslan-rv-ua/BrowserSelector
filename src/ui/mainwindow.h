@@ -11,8 +11,8 @@ typedef struct {
     HWND settingsBtn;
     HWND countdownLabel;  // Label for countdown display
     Configuration* config;
-    char* url;
-    char exePath[MAX_PATH];
+    char* url;                     // UTF-8
+    char exePath[UTF8_PATH_SIZE];  // UTF-8
     HINSTANCE hInstance;
     
     // Timer fields

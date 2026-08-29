@@ -2,6 +2,7 @@
 #include "commandeditor.h"
 #include "../config/config.h"
 #include "../i18n/i18n.h"
+#include "../util/utf8.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,8 +37,8 @@ static void RefreshSettingsList(SettingsData* data) {
         wchar_t itemText[MAX_NAME_LENGTH + 40];
         wchar_t wideName[MAX_NAME_LENGTH];
         
-        // Convert name to wide string
-        MultiByteToWideChar(CP_ACP, 0, data->config->commands[i].name, -1, wideName, MAX_NAME_LENGTH);
+        // Convert name to wide string (names are stored as UTF-8)
+        Utf8ToWide(data->config->commands[i].name, wideName, MAX_NAME_LENGTH);
         
         if (i == data->config->settings.defaultCommandIndex) {
             swprintf(itemText, sizeof(itemText)/sizeof(wchar_t), L"%s %s", 
@@ -270,7 +271,7 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                     if (sel != LB_ERR && sel < data->config->commandCount) {
                         wchar_t msg[512];
                         wchar_t wideName[MAX_NAME_LENGTH];
-                        MultiByteToWideChar(CP_ACP, 0, data->config->commands[sel].name, -1, wideName, MAX_NAME_LENGTH);
+                        Utf8ToWide(data->config->commands[sel].name, wideName, MAX_NAME_LENGTH);
                         
                         swprintf(msg, sizeof(msg)/sizeof(wchar_t), I18n_GetStringW(IDS_CONFIRM_DELETE_MSG), wideName);
                         

@@ -3,6 +3,7 @@
 #include "../executor/executor.h"
 #include "../registry/registry.h"
 #include "../i18n/i18n.h"
+#include "../util/utf8.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <commctrl.h>
@@ -151,9 +152,11 @@ void RefreshCommandList(MainWindow* mainWin) {
     // Clear list box
     SendMessage(mainWin->listBox, LB_RESETCONTENT, 0, 0);
     
-    // Add commands without numbers
+    // Add commands without numbers (names are UTF-8, the list box is Unicode)
     for (int i = 0; i < mainWin->config->commandCount; i++) {
-        SendMessageA(mainWin->listBox, LB_ADDSTRING, 0, (LPARAM)mainWin->config->commands[i].name);
+        wchar_t wideName[MAX_NAME_LENGTH];
+        Utf8ToWide(mainWin->config->commands[i].name, wideName, MAX_NAME_LENGTH);
+        SendMessageW(mainWin->listBox, LB_ADDSTRING, 0, (LPARAM)wideName);
     }
     
     // Set default selection
@@ -243,7 +246,7 @@ HWND CreateMainWindow(HINSTANCE hInstance, Configuration* config, const char* ur
     mainWin->config = config;
     mainWin->url = url ? _strdup(url) : NULL;
     mainWin->hInstance = hInstance;
-    strncpy(mainWin->exePath, exePath, MAX_PATH - 1);
+    strncpy(mainWin->exePath, exePath, sizeof(mainWin->exePath) - 1);
     
     // Initialize timer fields
     mainWin->timerId = 0;
@@ -294,10 +297,10 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
             int clientHeight = clientRect.bottom - clientRect.top;
             
             // Create countdown label (positioned above ListBox)
-            mainWin->countdownLabel = CreateWindowExA(
+            mainWin->countdownLabel = CreateWindowExW(
                 0,
-                "STATIC",
-                "",
+                L"STATIC",
+                L"",
                 WS_CHILD | WS_VISIBLE | SS_CENTER,
                 10, 5,
                 clientWidth - 20, 20,
@@ -305,9 +308,9 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
             );
             
             // Create ListBox (positioned below countdown label)
-            mainWin->listBox = CreateWindowExA(
+            mainWin->listBox = CreateWindowExW(
                 WS_EX_CLIENTEDGE,
-                "LISTBOX",
+                L"LISTBOX",
                 NULL,
                 WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_TABSTOP |
                 LBS_NOTIFY | LBS_NOINTEGRALHEIGHT,
