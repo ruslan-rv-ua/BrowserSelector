@@ -9,27 +9,7 @@ re-investigated.
 
 ---
 
-## 1. Configuration save failures are silent — HIGH
-
-**Where:** [`src/ui/settings.c`](src/ui/settings.c) — all eight `SaveConfig` call
-sites (lines 207, 226, 249, 261, 294, 309, 321, 333) discard the return value.
-
-`SaveConfig` reports success or failure, but no caller looks. Writing is now
-atomic, so a failed write can no longer corrupt an existing `config.json` — but
-when the write cannot happen at all the user is told nothing and only discovers
-the loss after a restart.
-
-This is reachable in practice: the configuration lives next to the executable, so
-installing into `Program Files` (or any directory the user cannot write) makes
-every settings change silently ineffective.
-
-**Direction:** check the result and surface a message. Longer term, decide the
-storage policy deliberately — either keep the portable layout and fail loudly
-when the directory is not writable, or fall back to `%APPDATA%` when it is not.
-
----
-
-## 2. URL scheme is never validated — HIGH
+## 1. URL scheme is never validated — HIGH
 
 **Where:** [`src/main.c:16`](src/main.c#L16) (`GetUrlArgument`), consumed by
 [`src/executor/executor.c:116`](src/executor/executor.c#L116)
@@ -48,7 +28,7 @@ so the argument is attacker-influenced by design.
 
 ---
 
-## 3. README no longer matches the code — MEDIUM
+## 2. README no longer matches the code — MEDIUM
 
 **Where:** [`README.md:160`](README.md#L160) and [`README.md:188`](README.md#L188)
 
@@ -64,7 +44,7 @@ quote-aware.
 
 ---
 
-## 4. Unsafe registry read in `IsDefaultBrowser` — MEDIUM
+## 3. Unsafe registry read in `IsDefaultBrowser` — MEDIUM
 
 **Where:** [`src/registry/registry.c:194`](src/registry/registry.c#L194) and
 [`src/registry/registry.c:206`](src/registry/registry.c#L206)
@@ -91,7 +71,7 @@ a tidiness matter, unlike the two reads above.
 
 ---
 
-## 5. No automated tests — MEDIUM
+## 4. No automated tests — MEDIUM
 
 There are no tests in the repository. Every defect fixed in this round lived in
 pure, GUI-free logic that is straightforward to test directly:
@@ -117,6 +97,7 @@ branch merged with `--no-ff`; user-visible entries are also in
 
 | Finding | Commit |
 |---|---|
+| Configuration save failures were silent in the settings window | `7cb25ef` |
 | Window subclassing through file-scope `WNDPROC` globals | `9585cd3` |
 | Dead `I18n_GetStringA` and `CONFIG_FILE_NOT_FOUND` declarations | `5543755` |
 | Undocumented shell32 ordinal 144 in `SetAsDefaultBrowser` | `6333b31` |
