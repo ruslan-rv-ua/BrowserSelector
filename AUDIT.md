@@ -9,34 +9,7 @@ re-investigated.
 
 ---
 
-## 1. Unsafe registry read in `IsDefaultBrowser` — MEDIUM
-
-**Where:** [`src/registry/registry.c:194`](src/registry/registry.c#L194) and
-[`src/registry/registry.c:206`](src/registry/registry.c#L206)
-
-`RegQueryValueExA` is not required to NUL-terminate the data it returns for a
-`REG_SZ` value, and the returned type is not checked. If the stored `ProgId` ever
-filled `currentDefault[256]` exactly, the following `strcmp` would read past the
-buffer.
-
-The probability is low — `ProgId` values are short and Windows writes them — but
-the guarantee is missing rather than merely unlikely.
-
-The module is inconsistent about this more broadly: `SetRegistryValue` was moved
-to `RegCreateKeyExW`/`RegSetValueExW` when UTF-8 handling landed, while
-`RegDeleteTreeA`, `RegOpenKeyExA` and `RegDeleteValueA` remain
-([`registry.c:48`](src/registry/registry.c#L48),
-[`153`](src/registry/registry.c#L153), [`173`](src/registry/registry.c#L173),
-[`189`](src/registry/registry.c#L189), [`201`](src/registry/registry.c#L201)).
-Those are harmless — every key path they take is an ASCII literal — so they are
-a tidiness matter, unlike the two reads above.
-
-**Direction:** move both reads to `RegQueryValueExW`, verify the returned type is
-`REG_SZ`, and terminate the buffer explicitly using the returned size.
-
----
-
-## 2. No automated tests — MEDIUM
+## 1. No automated tests — MEDIUM
 
 There are no tests in the repository. Every defect fixed in this round lived in
 pure, GUI-free logic that is straightforward to test directly:
@@ -62,6 +35,7 @@ branch merged with `--no-ff`; user-visible entries are also in
 
 | Finding | Commit |
 |---|---|
+| Two `IsDefaultBrowser` registry reads assumed `RegQueryValueExA` returned NUL-terminated `REG_SZ` data | `39099ad` |
 | README documented a clipboard command, default index and `file://` example the program no longer uses | `862f931` |
 | Wide arguments printed as a single character (`%s` in `swprintf`) | `c19b5f2` |
 | URL scheme never validated; non-web links reached the command | `1753fd8` |
