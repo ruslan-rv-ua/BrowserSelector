@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.1] - 2026-08-29
 
 ### Security
 - **URLs are escaped before reaching `cmd.exe`.** The URL was previously substituted into the command line verbatim, so a crafted link such as `http://example.com/&calc.exe` executed arbitrary commands — reachable from any link clicked while BrowserSelector is the default browser. Characters invalid in URLs are now percent-encoded, shell separators that are valid in URLs (`&`, `|`, parentheses) are escaped, and a stray `%` is encoded so environment variables cannot be expanded.
