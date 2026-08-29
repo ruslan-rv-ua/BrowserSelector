@@ -1,7 +1,8 @@
 # Code Audit
 
 Findings from a review of the codebase, ordered from most to least critical.
-Reviewed at commit `58c2280` (develop) on 2026-08-29.
+Reviewed at commit `58c2280` (develop) on 2026-08-29; the two open findings
+below were added on 2026-08-29 while writing the test suite.
 
 Each finding records where the problem is, why it matters, and a suggested
 direction. Items already fixed are listed at the end so they are not
@@ -9,23 +10,40 @@ re-investigated.
 
 ---
 
-## 1. No automated tests — MEDIUM
+## 1. `waitTime` is used unvalidated when read — LOW
 
-There are no tests in the repository. Every defect fixed in this round lived in
-pure, GUI-free logic that is straightforward to test directly:
+`LoadConfig` ([`src/config/config.c`](src/config/config.c)) validates
+`defaultCommandIndex` on the stated grounds that "a config edited by hand may
+hold anything", but takes `waitTime` from the same file as-is. The 1–10 second
+range is enforced only by the settings window
+([`src/ui/settings.c`](src/ui/settings.c)), so a hand-edited `waitTime` reaches
+the auto-open timer in [`src/ui/mainwindow.c`](src/ui/mainwindow.c) unchecked.
 
-- `EscapeUrlForCmd` and `ReplaceUrlPlaceholder` ([`src/executor/executor.c`](src/executor/executor.c))
-- `Utf8ToWide` / `WideToUtf8` ([`src/util/utf8.h`](src/util/utf8.h))
-- `GetConfigPath`, and configuration parsing and validation ([`src/config/config.c`](src/config/config.c))
+The consequence is mild — a countdown of an hour, or one that never starts —
+and there is no memory-safety angle the way there is with an array index. But
+the inconsistency is the kind that invites a later reader to assume the value
+was already checked. `tests/test_config.c` pins the current behaviour in
+`WaitTimeIsReadWithoutValidation` so a deliberate change shows up as a failing
+test rather than a silent one.
 
-Tests covering exactly these cases were written and run while fixing the bugs, but
-they lived outside the repository and are gone — including the ones that caught the
-quoted-placeholder escaping regression, which is exactly the kind of defect a
-committed suite would stop from recurring.
+**Direction:** clamp to 1–10 in `LoadConfig` next to the `defaultCommandIndex`
+check, and update that test along with the `waitTime` note in `AGENTS.MD`.
 
-**Direction:** add a small test executable built by a `make test` target and run by
-the existing CI workflow. No framework is needed — a `main` that asserts and
-returns non-zero is enough for logic at this scale.
+## 2. The wait-time field uses the ANSI window-text API — LOW
+
+Three calls in [`src/ui/settings.c`](src/ui/settings.c) — `GetWindowTextA` at
+line 202 and `SetWindowTextA` at 208 and 213 — are the only A-variant Win32
+calls left in `src/`. They read and write the wait-time edit box, whose
+contents are digits, so nothing is mangled in practice and this is not a
+user-visible defect.
+
+It is still worth closing: the "W-variants only" rule in `AGENTS.MD` is easy to
+follow when there are no exceptions and easy to erode once there are, and a
+grep for `*A(` is how that rule gets enforced.
+
+**Direction:** switch to `GetWindowTextW`/`SetWindowTextW` with a `wchar_t`
+buffer and `_wtoi`, or read the value from the up-down control with `UDM_GETPOS`
+and drop the text parsing entirely.
 
 ## Already fixed
 
@@ -35,6 +53,8 @@ branch merged with `--no-ff`; user-visible entries are also in
 
 | Finding | Commit |
 |---|---|
+| No automated tests in the repository | `aa857c7` |
+| `Utf8ToWide`/`WideToUtf8` wrote the terminator past a destination sized for it alone | `310e568` |
 | Two `IsDefaultBrowser` registry reads assumed `RegQueryValueExA` returned NUL-terminated `REG_SZ` data | `39099ad` |
 | README documented a clipboard command, default index and `file://` example the program no longer uses | `862f931` |
 | Wide arguments printed as a single character (`%s` in `swprintf`) | `c19b5f2` |
