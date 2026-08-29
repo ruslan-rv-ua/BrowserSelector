@@ -9,38 +9,7 @@ re-investigated.
 
 ---
 
-## 1. URL escaping breaks when `{url}` is wrapped in quotes — CRITICAL
-
-**Where:** [`src/executor/executor.c:38`](src/executor/executor.c#L38) (the caret-escaping branch of `EscapeUrlForCmd`)
-
-Caret (`^`) escapes cmd.exe metacharacters **only outside double quotes**. Inside
-quotes cmd.exe treats `^` as a literal character, so the escape leaks through to
-the launched program.
-
-Measured with the real launch path (`CreateProcess` → `cmd.exe /c`) using the URL
-`https://a.com/?a=1&b=2`:
-
-| Command template | What the program receives |
-|---|---|
-| `chrome.exe {url}` | `https://a.com/?a=1&b=2` — correct |
-| `chrome.exe "{url}"` | `"https://a.com/?a=1^&b=2"` — broken |
-
-This is a **regression** for anyone whose command quotes the placeholder: before
-escaping was introduced, `&` inside double quotes was not a separator, so those
-commands worked. They are broken now. Quoting a URL is a normal thing to write on
-Windows, and [`README.md:191`](README.md#L191) itself offers
-`powershell -Command "Write-Output {url}"` as an example. The four default
-commands do not quote the placeholder, so a stock configuration is unaffected.
-
-**Direction:** make escaping context-aware. Determine whether the `{url}`
-placeholder falls inside a quoted region of the command template; if it does,
-leave `&`, `|` and parentheses alone (they are already inert inside quotes) and
-escape only the double-quote character. If it does not, keep the current
-caret-escaping behaviour.
-
----
-
-## 2. Configuration save failures are silent — HIGH
+## 1. Configuration save failures are silent — HIGH
 
 **Where:** [`src/ui/settings.c`](src/ui/settings.c) — all eight `SaveConfig` call
 sites (lines 207, 226, 249, 261, 294, 309, 321, 333) discard the return value.
@@ -60,16 +29,16 @@ when the directory is not writable, or fall back to `%APPDATA%` when it is not.
 
 ---
 
-## 3. URL scheme is never validated — HIGH
+## 2. URL scheme is never validated — HIGH
 
 **Where:** [`src/main.c:16`](src/main.c#L16) (`GetUrlArgument`), consumed by
-[`src/executor/executor.c:95`](src/executor/executor.c#L95)
+[`src/executor/executor.c:116`](src/executor/executor.c#L116)
 
 The first command-line argument is accepted as-is. Nothing checks that it is an
 `http` or `https` URL, so `file://`, `javascript:` and the application's own
 `browserselector:` scheme all flow through to the configured command.
 
-Escaping (finding 1's mechanism) removes the command-injection consequence, which
+Escaping (already in place) removes the command-injection consequence, which
 is why this is hardening rather than an active vulnerability. But a defence in
 depth belongs here: this program is registered as a system-wide protocol handler,
 so the argument is attacker-influenced by design.
@@ -79,7 +48,7 @@ so the argument is attacker-influenced by design.
 
 ---
 
-## 4. README no longer matches the code — MEDIUM
+## 3. README no longer matches the code — MEDIUM
 
 **Where:** [`README.md:160`](README.md#L160) and [`README.md:188`](README.md#L188)
 
@@ -87,15 +56,15 @@ Both still document the clipboard command as `echo {url} | clip`. The space befo
 the pipe was removed from the default configuration because `echo` copied it into
 the clipboard along with the URL; the current default is `echo {url}| clip`.
 
-[`README.md:191`](README.md#L191) is also affected by finding 1 and should be
-revisited once escaping handles quoted placeholders.
-
 **Direction:** update both occurrences, and re-check the surrounding examples
-against the shipped `config.json` while there.
+against the shipped `config.json` while there. The
+`powershell -Command "Write-Output {url}"` example on
+[`README.md:191`](README.md#L191) is correct again now that escaping is
+quote-aware.
 
 ---
 
-## 5. Unsafe registry read in `IsDefaultBrowser` — MEDIUM
+## 4. Unsafe registry read in `IsDefaultBrowser` — MEDIUM
 
 **Where:** [`src/registry/registry.c:194`](src/registry/registry.c#L194) and
 [`src/registry/registry.c:206`](src/registry/registry.c#L206)
@@ -116,7 +85,7 @@ the wide API when UTF-8 handling landed, so the module is now inconsistent.
 
 ---
 
-## 6. No automated tests — MEDIUM
+## 5. No automated tests — MEDIUM
 
 There are no tests in the repository. Every defect fixed in this round lived in
 pure, GUI-free logic that is straightforward to test directly:
@@ -126,8 +95,9 @@ pure, GUI-free logic that is straightforward to test directly:
 - `GetConfigPath`, and configuration parsing and validation ([`src/config/config.c`](src/config/config.c))
 
 Tests covering exactly these cases were written and run while fixing the bugs, but
-they lived outside the repository and are gone. Finding 1 in particular would have
-been caught by a test asserting the quoted-template case.
+they lived outside the repository and are gone — including the ones that caught the
+quoted-placeholder escaping regression, which is exactly the kind of defect a
+committed suite would stop from recurring.
 
 **Direction:** add a small test executable built by a `make test` target and run by
 the existing CI workflow. No framework is needed — a `main` that asserts and
@@ -135,7 +105,7 @@ returns non-zero is enough for logic at this scale.
 
 ---
 
-## 7. Minor items — LOW
+## 6. Minor items — LOW
 
 - **Window subclassing via global `WNDPROC` pointers**
   ([`src/ui/mainwindow.c:20-22`](src/ui/mainwindow.c#L20-L22)). The comctl32 v6
@@ -163,6 +133,7 @@ branch merged with `--no-ff`; user-visible entries are also in
 
 | Finding | Commit |
 |---|---|
+| Caret escaping leaked into the URL when `{url}` was wrapped in quotes | `dd7ba93` |
 | Command injection via URL, and silent truncation of long command lines | `298a903` |
 | URLs truncated at the first `&` (every query string) | `298a903` |
 | NULL dereference in the button subclass procedure | `393ee1c` |
