@@ -73,12 +73,14 @@ LRESULT CALLBACK ButtonSubclassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         }
     }
 
-    // Call appropriate original Button procedure
-    if (hwnd == mainWin->registerBtn) {
-        return CallWindowProc(originalRegisterButtonProc, hwnd, msg, wParam, lParam);
-    }
-    if (hwnd == mainWin->settingsBtn) {
-        return CallWindowProc(originalSettingsButtonProc, hwnd, msg, wParam, lParam);
+    // Call appropriate original Button procedure. Route by control ID, not via
+    // mainWin: messages can arrive before GWLP_USERDATA is set on the parent,
+    // when mainWin is still NULL.
+    switch (GetDlgCtrlID(hwnd)) {
+        case ID_REGISTER_BTN:
+            return CallWindowProc(originalRegisterButtonProc, hwnd, msg, wParam, lParam);
+        case ID_SETTINGS_BTN:
+            return CallWindowProc(originalSettingsButtonProc, hwnd, msg, wParam, lParam);
     }
 
     return DefWindowProc(hwnd, msg, wParam, lParam);
