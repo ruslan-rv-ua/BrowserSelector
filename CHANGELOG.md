@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **URLs are escaped before reaching `cmd.exe`.** The URL was previously substituted into the command line verbatim, so a crafted link such as `http://example.com/&calc.exe` executed arbitrary commands — reachable from any link clicked while BrowserSelector is the default browser. Characters invalid in URLs are now percent-encoded, shell separators that are valid in URLs (`&`, `|`, parentheses) are escaped, and a stray `%` is encoded so environment variables cannot be expanded.
+
+### Fixed
+- URLs containing `&` — that is, nearly every query string — are no longer cut off at the first `&`
+- Non-ASCII text survives end to end. URLs, command names and installation paths are carried as UTF-8 and converted to UTF-16 only at Windows API boundaries; previously anything outside the system code page (Cyrillic URLs, localized command names, a user folder with non-Latin characters) was mangled
+- `config.json` is written atomically, so an interrupted save can no longer destroy an existing configuration
+- A long command combined with a long URL is no longer silently truncated
+- A negative `defaultCommandIndex` in `config.json` is rejected instead of being used as an index
+- Possible crash when a key reached a button before the window finished initializing
+- The default "Copy to Clipboard" command no longer copies a trailing space along with the URL (`echo {url}| clip`). Existing `config.json` files are left untouched — edit the command by hand to pick this up
+
+### Changed
+- Build: header dependencies are tracked, so editing a header rebuilds every file that includes it; `release` and `debug` are safe under `make -j`; the debug build is statically linked again
+- CI actions moved to the Node 24 runtime (`actions/checkout` v7, `actions/upload-artifact` v7, `softprops/action-gh-release` v3)
+
+### Added
+- The executable is built on every push and pull request to `develop`/`main` and kept as a CI artifact, instead of only on release tags
+
 ## [0.2.0] - 2026-01-24
 
 ### Changed
