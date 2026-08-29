@@ -3,7 +3,59 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include <windows.h>
+
+// The URL comes from whatever link the user clicked, so it is untrusted input
+// that gets substituted into a cmd.exe command line. Neutralize it:
+//  - characters that are invalid in a URL anyway ( " < > ^ ` { } space, controls)
+//    are percent-encoded, which does not change the URL's meaning;
+//  - cmd separators that ARE valid URL characters (& | ( )) are caret-escaped
+//    so cmd.exe passes them through literally (note: caret escaping assumes the
+//    {url} placeholder is not wrapped in double quotes in the command template);
+//  - a stray % that is not part of a %XX sequence becomes %25 so cmd.exe cannot
+//    expand environment variables embedded in the URL (e.g. %USERNAME%).
+static char* EscapeUrlForCmd(const char* url) {
+    size_t len = strlen(url);
+    char* result = (char*)malloc(len * 3 + 1);  // worst case: every char -> %XX
+    if (!result) return NULL;
+
+    char* out = result;
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)url[i];
+
+        if (c < 0x20 || c == 0x7f) {
+            continue;
+        }
+
+        switch (c) {
+            case ' ': case '"': case '<': case '>':
+            case '^': case '`': case '{': case '}':
+                out += sprintf(out, "%%%02X", c);
+                break;
+
+            case '&': case '|': case '(': case ')':
+                *out++ = '^';
+                *out++ = (char)c;
+                break;
+
+            case '%':
+                if (isxdigit((unsigned char)url[i + 1]) &&
+                    isxdigit((unsigned char)url[i + 2])) {
+                    *out++ = '%';  // part of a valid %XX escape, keep as-is
+                } else {
+                    out += sprintf(out, "%%25");
+                }
+                break;
+
+            default:
+                *out++ = (char)c;
+                break;
+        }
+    }
+    *out = '\0';
+    return result;
+}
 
 static char* ReplaceUrlPlaceholder(const char* command, const char* url) {
     if (!url) url = "";
@@ -37,18 +89,37 @@ static char* ReplaceUrlPlaceholder(const char* command, const char* url) {
 }
 
 int ExecuteCommand(const Command* command, const char* url) {
+    char* safeUrl = NULL;
+    if (url) {
+        safeUrl = EscapeUrlForCmd(url);
+        if (!safeUrl) {
+            MessageBoxW(NULL, I18n_GetStringW(IDS_MEMORY_ERROR),
+                       I18n_GetStringW(IDS_ERROR), MB_OK | MB_ICONERROR);
+            return 0;
+        }
+    }
+
     // Replace {url} placeholder in the command string
-    char* cmdLine = ReplaceUrlPlaceholder(command->command, url);
+    char* cmdLine = ReplaceUrlPlaceholder(command->command, safeUrl);
+    free(safeUrl);
     if (!cmdLine) {
-        MessageBoxW(NULL, I18n_GetStringW(IDS_MEMORY_ERROR), 
+        MessageBoxW(NULL, I18n_GetStringW(IDS_MEMORY_ERROR),
                    I18n_GetStringW(IDS_ERROR), MB_OK | MB_ICONERROR);
         return 0;
     }
-    
+
     // Launch process using cmd.exe /c to support shell commands and pipes
-    char fullCmd[2048];
-    snprintf(fullCmd, sizeof(fullCmd), "cmd.exe /c %s", cmdLine);
-    
+    static const char prefix[] = "cmd.exe /c ";
+    size_t fullSize = sizeof(prefix) + strlen(cmdLine);  // sizeof includes the NUL
+    char* fullCmd = (char*)malloc(fullSize);
+    if (!fullCmd) {
+        free(cmdLine);
+        MessageBoxW(NULL, I18n_GetStringW(IDS_MEMORY_ERROR),
+                   I18n_GetStringW(IDS_ERROR), MB_OK | MB_ICONERROR);
+        return 0;
+    }
+    snprintf(fullCmd, fullSize, "%s%s", prefix, cmdLine);
+
     // Launch process
     STARTUPINFOA si;
     PROCESS_INFORMATION pi;
@@ -80,8 +151,9 @@ int ExecuteCommand(const Command* command, const char* url) {
         swprintf(error, 1024, I18n_GetStringW(IDS_LAUNCH_FAILED), wideCmd, GetLastError());
         MessageBoxW(NULL, error, I18n_GetStringW(IDS_ERROR), MB_OK | MB_ICONERROR);
     }
-    
+
+    free(fullCmd);
     free(cmdLine);
-    
+
     return success ? 1 : 0;
 }
