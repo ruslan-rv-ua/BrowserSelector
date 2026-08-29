@@ -52,6 +52,7 @@
 #define IDS_CMD_NOT_FOUND_HINT      404
 #define IDS_LAUNCH_FAILED           405
 #define IDS_MEMORY_ERROR            406
+#define IDS_INVALID_URL_MSG         407
 
 // Range 500-599: Registration messages
 #define IDS_REG_SUCCESS_TITLE       500
