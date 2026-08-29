@@ -1,8 +1,8 @@
 # Code Audit
 
 Findings from a review of the codebase, ordered from most to least critical.
-Reviewed at commit `58c2280` (develop) on 2026-08-29; the two open findings
-below were added on 2026-08-29 while writing the test suite.
+Reviewed at commit `58c2280` (develop) on 2026-08-29; the open finding below
+was added on 2026-08-29 while writing the test suite.
 
 Each finding records where the problem is, why it matters, and a suggested
 direction. Items already fixed are listed at the end so they are not
@@ -10,26 +10,7 @@ re-investigated.
 
 ---
 
-## 1. `waitTime` is used unvalidated when read — LOW
-
-`LoadConfig` ([`src/config/config.c`](src/config/config.c)) validates
-`defaultCommandIndex` on the stated grounds that "a config edited by hand may
-hold anything", but takes `waitTime` from the same file as-is. The 1–10 second
-range is enforced only by the settings window
-([`src/ui/settings.c`](src/ui/settings.c)), so a hand-edited `waitTime` reaches
-the auto-open timer in [`src/ui/mainwindow.c`](src/ui/mainwindow.c) unchecked.
-
-The consequence is mild — a countdown of an hour, or one that never starts —
-and there is no memory-safety angle the way there is with an array index. But
-the inconsistency is the kind that invites a later reader to assume the value
-was already checked. `tests/test_config.c` pins the current behaviour in
-`WaitTimeIsReadWithoutValidation` so a deliberate change shows up as a failing
-test rather than a silent one.
-
-**Direction:** clamp to 1–10 in `LoadConfig` next to the `defaultCommandIndex`
-check, and update that test along with the `waitTime` note in `AGENTS.MD`.
-
-## 2. The wait-time field uses the ANSI window-text API — LOW
+## 1. The wait-time field uses the ANSI window-text API — LOW
 
 Three calls in [`src/ui/settings.c`](src/ui/settings.c) — `GetWindowTextA` at
 line 202 and `SetWindowTextA` at 208 and 213 — are the only A-variant Win32
@@ -53,6 +34,7 @@ branch merged with `--no-ff`; user-visible entries are also in
 
 | Finding | Commit |
 |---|---|
+| `waitTime` was read from `config.json` without the 1-10 range check the settings window applies | `514df02` |
 | No automated tests in the repository | `aa857c7` |
 | `Utf8ToWide`/`WideToUtf8` wrote the terminator past a destination sized for it alone | `310e568` |
 | Two `IsDefaultBrowser` registry reads assumed `RegQueryValueExA` returned NUL-terminated `REG_SZ` data | `39099ad` |
