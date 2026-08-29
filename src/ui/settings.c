@@ -63,6 +63,19 @@ static void SwapCommands(Configuration* config, int idx1, int idx2) {
     }
 }
 
+static void SaveConfigOrWarn(HWND hwnd, SettingsData* data) {
+    if (SaveConfig(data->exePath, data->config)) {
+        return;
+    }
+    // I18n_GetStringW reuses a single buffer, so copy the message
+    // before fetching the title
+    wchar_t message[1024];
+    wcsncpy(message, I18n_GetStringW(IDS_CONFIG_SAVE_FAILED_MSG),
+            sizeof(message)/sizeof(wchar_t) - 1);
+    message[sizeof(message)/sizeof(wchar_t) - 1] = L'\0';
+    MessageBoxW(hwnd, message, I18n_GetStringW(IDS_ERROR), MB_OK | MB_ICONERROR);
+}
+
 LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     SettingsData* data = (SettingsData*)GetWindowLongPtr(hwnd, GWLP_USERDATA);
     
@@ -204,7 +217,7 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                     if (waitTime != data->config->settings.waitTime) {
                         data->config->settings.waitTime = waitTime;
                         data->changed = TRUE;
-                        SaveConfig(data->exePath, data->config);
+                        SaveConfigOrWarn(hwnd, data);
                     }
                 }
                 return 0;
@@ -223,7 +236,7 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                         if (sel != LB_ERR && sel < data->config->commandCount) {
                             if (ShowCommandEditor(hwnd, &data->config->commands[sel], FALSE)) {
                                 data->changed = TRUE;
-                                SaveConfig(data->exePath, data->config);
+                                SaveConfigOrWarn(hwnd, data);
                                 RefreshSettingsList(data);
                                 SendMessage(data->listBox, LB_SETCURSEL, sel, 0);
                             }
@@ -246,7 +259,7 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                         data->config->commands[data->config->commandCount] = newCmd;
                         data->config->commandCount++;
                         data->changed = TRUE;
-                        SaveConfig(data->exePath, data->config);
+                        SaveConfigOrWarn(hwnd, data);
                         RefreshSettingsList(data);
                         SendMessage(data->listBox, LB_SETCURSEL, data->config->commandCount - 1, 0);
                     }
@@ -258,7 +271,7 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                     if (sel != LB_ERR && sel < data->config->commandCount) {
                         if (ShowCommandEditor(hwnd, &data->config->commands[sel], FALSE)) {
                             data->changed = TRUE;
-                            SaveConfig(data->exePath, data->config);
+                            SaveConfigOrWarn(hwnd, data);
                             RefreshSettingsList(data);
                             SendMessage(data->listBox, LB_SETCURSEL, sel, 0);
                         }
@@ -291,7 +304,7 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                             }
                             
                             data->changed = TRUE;
-                            SaveConfig(data->exePath, data->config);
+                            SaveConfigOrWarn(hwnd, data);
                             RefreshSettingsList(data);
                             
                             if (sel >= data->config->commandCount) sel = data->config->commandCount - 1;
@@ -306,7 +319,7 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                     if (sel > 0 && sel < data->config->commandCount) {
                         SwapCommands(data->config, sel, sel - 1);
                         data->changed = TRUE;
-                        SaveConfig(data->exePath, data->config);
+                        SaveConfigOrWarn(hwnd, data);
                         RefreshSettingsList(data);
                         SendMessage(data->listBox, LB_SETCURSEL, sel - 1, 0);
                     }
@@ -318,7 +331,7 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                     if (sel >= 0 && sel < data->config->commandCount - 1) {
                         SwapCommands(data->config, sel, sel + 1);
                         data->changed = TRUE;
-                        SaveConfig(data->exePath, data->config);
+                        SaveConfigOrWarn(hwnd, data);
                         RefreshSettingsList(data);
                         SendMessage(data->listBox, LB_SETCURSEL, sel + 1, 0);
                     }
@@ -330,7 +343,7 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                     if (sel != LB_ERR && sel < data->config->commandCount) {
                         data->config->settings.defaultCommandIndex = sel;
                         data->changed = TRUE;
-                        SaveConfig(data->exePath, data->config);
+                        SaveConfigOrWarn(hwnd, data);
                         RefreshSettingsList(data);
                         SendMessage(data->listBox, LB_SETCURSEL, sel, 0);
                     }

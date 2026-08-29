@@ -102,6 +102,7 @@ BEGIN
     IDS_CONFIG_CORRUPTED_MSG    "Configuration file is corrupted and cannot be read.\n\nCreate new default configuration?"
     IDS_CONFIG_CREATE_BTN       "Create config"
     IDS_CONFIG_EXIT_BTN         "Exit"
+    IDS_CONFIG_SAVE_FAILED_MSG  "Failed to save configuration.\n\nThe folder containing BrowserSelector may not be writable. Changes will be lost when the application closes."
 END
 
 
@@ -203,6 +204,7 @@ BEGIN
     IDS_CONFIG_CORRUPTED_MSG    "Файл конфігурації пошкоджений і не може бути прочитаний.\n\nСтворити нову конфігурацію за замовчуванням?"
     IDS_CONFIG_CREATE_BTN       "Створити конфіг"
     IDS_CONFIG_EXIT_BTN         "Вийти"
+    IDS_CONFIG_SAVE_FAILED_MSG  "Не вдалося зберегти конфігурацію.\n\nМожливо, тека з BrowserSelector недоступна для запису. Зміни буде втрачено після закриття програми."
 END
 
 
@@ -304,6 +306,7 @@ BEGIN
     IDS_CONFIG_CORRUPTED_MSG    "Konfigurationsdatei ist beschädigt und kann nicht gelesen werden.\n\nNeue Standardkonfiguration erstellen?"
     IDS_CONFIG_CREATE_BTN       "Konfig erstellen"
     IDS_CONFIG_EXIT_BTN         "Beenden"
+    IDS_CONFIG_SAVE_FAILED_MSG  "Konfiguration konnte nicht gespeichert werden.\n\nMöglicherweise ist der Ordner mit BrowserSelector nicht beschreibbar. Änderungen gehen beim Schließen der Anwendung verloren."
 END
 
 
@@ -405,6 +408,7 @@ BEGIN
     IDS_CONFIG_CORRUPTED_MSG    "Le fichier de configuration est corrompu et ne peut pas être lu.\n\nCréer une nouvelle configuration par défaut?"
     IDS_CONFIG_CREATE_BTN       "Créer config"
     IDS_CONFIG_EXIT_BTN         "Quitter"
+    IDS_CONFIG_SAVE_FAILED_MSG  "Échec de l'enregistrement de la configuration.\n\nLe dossier contenant BrowserSelector n'est peut-être pas accessible en écriture. Les modifications seront perdues à la fermeture de l'application."
 END
 
 
@@ -506,6 +510,7 @@ BEGIN
     IDS_CONFIG_CORRUPTED_MSG    "El archivo de configuración está dañado y no se puede leer.\n\n¿Crear nueva configuración predeterminada?"
     IDS_CONFIG_CREATE_BTN       "Crear config"
     IDS_CONFIG_EXIT_BTN         "Salir"
+    IDS_CONFIG_SAVE_FAILED_MSG  "Error al guardar la configuración.\n\nEs posible que la carpeta que contiene BrowserSelector no permita la escritura. Los cambios se perderán al cerrar la aplicación."
 END
 
 
@@ -607,6 +612,7 @@ BEGIN
     IDS_CONFIG_CORRUPTED_MSG    "Il file di configurazione è danneggiato e non può essere letto.\n\nCreare nuova configurazione predefinita?"
     IDS_CONFIG_CREATE_BTN       "Crea config"
     IDS_CONFIG_EXIT_BTN         "Esci"
+    IDS_CONFIG_SAVE_FAILED_MSG  "Salvataggio della configurazione fallito.\n\nLa cartella contenente BrowserSelector potrebbe non essere scrivibile. Le modifiche andranno perse alla chiusura dell'applicazione."
 END
 
 
@@ -708,6 +714,7 @@ BEGIN
     IDS_CONFIG_CORRUPTED_MSG    "Plik konfiguracji jest uszkodzony i nie można go odczytać.\n\nUtwórzyć nową domyślną konfigurację?"
     IDS_CONFIG_CREATE_BTN       "Utwórz konfig"
     IDS_CONFIG_EXIT_BTN         "Wyjdź"
+    IDS_CONFIG_SAVE_FAILED_MSG  "Nie udało się zapisać konfiguracji.\n\nFolder zawierający BrowserSelector może nie zezwalać na zapis. Zmiany zostaną utracone po zamknięciu aplikacji."
 END
 
 
@@ -809,6 +816,7 @@ BEGIN
     IDS_CONFIG_CORRUPTED_MSG    "Configuratiebestand is beschadigd en kan niet worden gelezen.\n\nNieuwe standaardconfiguratie aanmaken?"
     IDS_CONFIG_CREATE_BTN       "Config aanmaken"
     IDS_CONFIG_EXIT_BTN         "Afsluiten"
+    IDS_CONFIG_SAVE_FAILED_MSG  "Configuratie opslaan mislukt.\n\nDe map met BrowserSelector is mogelijk niet beschrijfbaar. Wijzigingen gaan verloren bij het afsluiten van de applicatie."
 END
 
 
@@ -910,4 +918,5 @@ BEGIN
     IDS_CONFIG_CORRUPTED_MSG    "Arquivo de configuração está corrompido e não pode ser lido.\n\nCriar nova configuração padrão?"
     IDS_CONFIG_CREATE_BTN       "Criar config"
     IDS_CONFIG_EXIT_BTN         "Sair"
+    IDS_CONFIG_SAVE_FAILED_MSG  "Falha ao salvar configuração.\n\nA pasta que contém o BrowserSelector pode não permitir escrita. As alterações serão perdidas ao fechar o aplicativo."
 END
