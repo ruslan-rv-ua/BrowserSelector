@@ -7,9 +7,8 @@
 static HINSTANCE g_hInstance = NULL;
 static LanguageId g_currentLanguage = LANG_ID_ENGLISH;
 
-// Internal buffers for string retrieval
+// Internal buffer for string retrieval
 static wchar_t g_wideBuffer[1024];
-static char g_ansiBuffer[2048];
 
 // Language names for debugging
 static const char* g_languageNames[LANG_COUNT] = {
@@ -113,22 +112,6 @@ const wchar_t* I18n_GetStringW(UINT stringId) {
     }
     
     return g_wideBuffer;
-}
-
-const char* I18n_GetStringA(UINT stringId) {
-    // First get wide string
-    const wchar_t* wideStr = I18n_GetStringW(stringId);
-    
-    // Convert to ANSI
-    int len = WideCharToMultiByte(CP_ACP, 0, wideStr, -1, 
-                                   g_ansiBuffer, sizeof(g_ansiBuffer), 
-                                   NULL, NULL);
-    
-    if (len <= 0) {
-        g_ansiBuffer[0] = '\0';
-    }
-    
-    return g_ansiBuffer;
 }
 
 LanguageId I18n_GetCurrentLanguage(void) {
