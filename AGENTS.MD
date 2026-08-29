@@ -23,6 +23,7 @@ src/registry/           реєстрація як браузера (тільки
 src/i18n/               доступ до STRINGTABLE
 src/util/utf8.h         Utf8ToWide / WideToUtf8 (header-only)
 include/cJSON.c,.h      cJSON вендориться як вихідний код
+tests/                  юніт-тести (make test), без фреймворку
 resources/              app.rc, strings.rc, manifest.xml, icon.ico
 .github/workflows/      build.yml (кожен push/PR), release.yml (теги)
 ```
@@ -36,6 +37,7 @@ resources/              app.rc, strings.rc, manifest.xml, icon.ico
 
 ```
 make            # bin/BrowserSelector.exe
+make test       # bin/run_tests.exe — див. «Перевірка»
 make release    # -Os -s, перевикликає $(MAKE) після clean
 make debug      # -g, підсистема console (видно stdout)
 make run
@@ -120,8 +122,11 @@ URL приходить із посилання, яке відкрив корис
 }
 ```
 
-- `waitTime` — 1–10 секунд; `defaultCommandIndex` валідується під час читання
-  (від'ємні та завеликі значення відкидаються).
+- `defaultCommandIndex` валідується **під час читання** (від'ємні та завеликі
+  значення відкидаються) — ним індексується масив команд.
+- `waitTime` — 1–10 секунд, але цей діапазон накидає **лише вікно налаштувань**.
+  `LoadConfig` бере значення з файлу як є, тому вручну виправлений файл доходить
+  до таймера автовідкриття без перевірки (`AUDIT.md`).
 - У типовій команді буфера обміну **немає пробілу** перед `|`: `echo` скопіював
   би його разом з URL.
 - Запис **атомарний**: у `<шлях>.tmp`, потім
@@ -197,8 +202,27 @@ Windows.
 
 ## Перевірка
 
-Автоматичних тестів у репозиторії немає (`AUDIT.md`). Ручні випадки, які
-покривають екранування і UTF-8:
+```
+make test    # bin/run_tests.exe; ненульовий код виходу = провал
+```
+
+Тести — в `tests/`, без фреймворку: `test_main.c` викликає набори з
+`test_utf8.c`, `test_executor.c`, `test_config.c`, рахує перевірки й повертає
+ненуль, якщо хоч одна впала. CI (`build.yml`) запускає `make test` перед
+`make release`.
+
+- `test_executor.c` **включає `src/executor/executor.c`** цілком: `EscapeUrlForCmd`,
+  `PlaceholderIsQuoted` і `ReplaceUrlPlaceholder` статичні. Тому `executor.o`
+  свідомо **не** лінкується до тестів — інакше `ExecuteCommand` визначився б двічі.
+  `config.o`, `i18n.o` і `cJSON.o` лінкуються звичайно.
+- Тести `config` створюють власний каталог у `%TEMP%` (ім'я містить PID) і
+  прибирають його за собою; один з каталогів має нелатинську назву — це
+  перевірка `_wfopen`-шляху.
+- Неascii-дані в тестах пишуться escape-послідовностями (`"\xD0\xBF"`,
+  `L"п"`), щоб не залежати від кодування файлу.
+- Додаючи тест, додайте виклик до відповідної `Run*Tests()` — реєстрації немає.
+
+Ручні випадки (GUI, реальний запуск процесу — автотести цього не покривають):
 
 ```
 bin\BrowserSelector.exe

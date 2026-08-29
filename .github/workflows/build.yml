@@ -27,6 +27,11 @@ jobs:
             mingw-w64-x86_64-gcc
             make
 
+      - name: Run tests
+        shell: msys2 {0}
+        run: |
+          make test
+
       - name: Build Release
         shell: msys2 {0}
         run: |

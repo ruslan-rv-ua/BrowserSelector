@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `I18n_GetStringA` and the `CONFIG_FILE_NOT_FOUND` result code, neither of which had any caller. `I18n_GetStringA` converted through the current code page, which is the mangling the UTF-8 work removed
 
 ### Added
+- A unit test suite, run by `make test` and by CI ahead of the release build. It covers the logic behind the defects fixed in this round: URL escaping and placeholder substitution, the UTF-8 conversion helpers, and configuration paths, parsing and validation — including regression cases for the command injection, the caret that leaked into a quoted placeholder, and the query strings cut off at the first `&`
 - The executable is built on every push and pull request to `develop`/`main` and kept as a CI artifact, instead of only on release tags
 
 ## [0.2.0] - 2026-01-24
