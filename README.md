@@ -115,14 +115,18 @@ The button will change to "Unregister as default" when Browser Selector is set a
 
 ```cmd
 # Launch with URL
+BrowserSelector.exe "http://example.com"
 BrowserSelector.exe "https://example.com"
-
-# Launch with local file
-BrowserSelector.exe "file:///C:/path/to/file.html"
 
 # Launch without URL (for testing)
 BrowserSelector.exe
 ```
+
+Only `http://` and `https://` URLs are accepted. Because Browser Selector is
+registered as a system-wide protocol handler, the URL it receives comes from
+whatever link was clicked, so anything else -- `file://`, `javascript:`, its own
+`browserselector:` scheme -- is rejected with an error message instead of being
+passed to a command.
 
 ### Keyboard Shortcuts
 
@@ -151,13 +155,13 @@ The `config.json` file is created in the same directory as `BrowserSelector.exe`
 ```json
 {
   "settings": {
-    "defaultCommandIndex": 0,
+    "defaultCommandIndex": 3,
     "waitTime": 10
   },
   "commands": [
     {
       "name": "Copy to Clipboard",
-      "command": "echo {url} | clip"
+      "command": "echo {url}| clip"
     },
     {
       "name": "Chrome Incognito",
@@ -185,7 +189,9 @@ The `config.json` file is created in the same directory as `BrowserSelector.exe`
 ### Command Format
 
 Commands are executed via `cmd.exe /c`, which enables:
-- Shell commands and pipes: `echo {url} | clip`
+- Shell commands and pipes: `echo {url}| clip`
+  (no space before the pipe -- `echo` would copy it into the clipboard
+  along with the URL)
 - Built-in commands: `start {url}`
 - Executable paths (absolute or in PATH): `chrome.exe --incognito {url}`
 - Complex shell operations: `powershell -Command "Write-Output {url}"`
