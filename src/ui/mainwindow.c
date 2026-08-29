@@ -446,36 +446,27 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
                         }
                         
                         if (success) {
-                            // Try to set as default (now with automatic hash method)
-                            BOOL setDefault = SetAsDefaultBrowser();
-                            
-                            if (setDefault) {
-                                MessageBoxW(hwnd, 
-                                    I18n_GetStringW(IDS_REG_SUCCESS_MSG),
-                                    I18n_GetStringW(IDS_REG_SUCCESS_TITLE), 
-                                    MB_OK | MB_ICONINFORMATION);
-                                SetWindowTextW(mainWin->registerBtn, I18n_GetStringW(IDS_UNREGISTER_BTN));
-                            } else {
-                                // Settings opened - user needs to complete manually
-                                int result = MessageBoxW(hwnd,
-                                    I18n_GetStringW(IDS_VERIFY_MSG),
-                                    I18n_GetStringW(IDS_VERIFY_TITLE),
-                                    MB_YESNO | MB_ICONQUESTION);
-                                
-                                if (result == IDYES) {
-                                    // Re-check status
-                                    if (IsDefaultBrowser()) {
-                                        MessageBoxW(hwnd,
-                                            I18n_GetStringW(IDS_NOW_DEFAULT_MSG),
-                                            I18n_GetStringW(IDS_SUCCESS),
-                                            MB_OK | MB_ICONINFORMATION);
-                                        SetWindowTextW(mainWin->registerBtn, I18n_GetStringW(IDS_UNREGISTER_BTN));
-                                    } else {
-                                        MessageBoxW(hwnd,
-                                            I18n_GetStringW(IDS_NOT_DEFAULT_MSG),
-                                            I18n_GetStringW(IDS_WARNING),
-                                            MB_OK | MB_ICONWARNING);
-                                    }
+                            // Opens the Windows settings page; the user makes
+                            // the change there, so ask them once they are back.
+                            SetAsDefaultBrowser();
+
+                            int result = MessageBoxW(hwnd,
+                                I18n_GetStringW(IDS_VERIFY_MSG),
+                                I18n_GetStringW(IDS_VERIFY_TITLE),
+                                MB_YESNO | MB_ICONQUESTION);
+
+                            if (result == IDYES) {
+                                if (IsDefaultBrowser()) {
+                                    MessageBoxW(hwnd,
+                                        I18n_GetStringW(IDS_NOW_DEFAULT_MSG),
+                                        I18n_GetStringW(IDS_SUCCESS),
+                                        MB_OK | MB_ICONINFORMATION);
+                                    SetWindowTextW(mainWin->registerBtn, I18n_GetStringW(IDS_UNREGISTER_BTN));
+                                } else {
+                                    MessageBoxW(hwnd,
+                                        I18n_GetStringW(IDS_NOT_DEFAULT_MSG),
+                                        I18n_GetStringW(IDS_WARNING),
+                                        MB_OK | MB_ICONWARNING);
                                 }
                             }
                         }
