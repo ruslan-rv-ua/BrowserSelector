@@ -17,9 +17,10 @@
 #define MAIN_WINDOW_WIDTH 480  // Increased from 400 to accommodate wider buttons
 #define MAIN_WINDOW_HEIGHT 320
 
-static WNDPROC originalListBoxProc = NULL;
-static WNDPROC originalRegisterButtonProc = NULL;
-static WNDPROC originalSettingsButtonProc = NULL;
+// comctl32 v6 subclassing keeps the original procedure and the reference data
+// per window, so no file-scope state is needed. One id is enough: it only has
+// to be unique per (window, procedure) pair.
+#define SUBCLASS_ID 1
 
 // Forward declarations for timer functions
 static void StartTimer(MainWindow* mainWin);
@@ -27,11 +28,18 @@ static void StopTimer(MainWindow* mainWin);
 static void UpdateCountdownDisplay(MainWindow* mainWin);
 static void ExecuteDefaultCommand(MainWindow* mainWin);
 
-// Subclass procedure for Settings button to intercept Tab key
-LRESULT CALLBACK ButtonSubclassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
-    MainWindow* mainWin = (MainWindow*)GetWindowLongPtr(GetParent(hwnd), GWLP_USERDATA);
+// Subclass procedure for the Register and Settings buttons, to intercept Tab.
+// The window is subclassed only once its MainWindow exists, so refData is
+// always valid here.
+static LRESULT CALLBACK ButtonSubclassProc(HWND hwnd, UINT msg, WPARAM wParam,
+                                           LPARAM lParam, UINT_PTR id, DWORD_PTR refData) {
+    MainWindow* mainWin = (MainWindow*)refData;
 
-    if (msg == WM_KEYDOWN && mainWin) {
+    if (msg == WM_NCDESTROY) {
+        RemoveWindowSubclass(hwnd, ButtonSubclassProc, id);
+    }
+
+    if (msg == WM_KEYDOWN) {
         // Stop timer on any key press
         if (mainWin->timerActive) {
             StopTimer(mainWin);
@@ -74,24 +82,19 @@ LRESULT CALLBACK ButtonSubclassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
         }
     }
 
-    // Call appropriate original Button procedure. Route by control ID, not via
-    // mainWin: messages can arrive before GWLP_USERDATA is set on the parent,
-    // when mainWin is still NULL.
-    switch (GetDlgCtrlID(hwnd)) {
-        case ID_REGISTER_BTN:
-            return CallWindowProc(originalRegisterButtonProc, hwnd, msg, wParam, lParam);
-        case ID_SETTINGS_BTN:
-            return CallWindowProc(originalSettingsButtonProc, hwnd, msg, wParam, lParam);
-    }
-
-    return DefWindowProc(hwnd, msg, wParam, lParam);
+    return DefSubclassProc(hwnd, msg, wParam, lParam);
 }
 
 // Subclass procedure for ListBox to intercept key presses
-LRESULT CALLBACK ListBoxSubclassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
-    MainWindow* mainWin = (MainWindow*)GetWindowLongPtr(GetParent(hwnd), GWLP_USERDATA);
-    
-    if (msg == WM_KEYDOWN && mainWin) {
+static LRESULT CALLBACK ListBoxSubclassProc(HWND hwnd, UINT msg, WPARAM wParam,
+                                            LPARAM lParam, UINT_PTR id, DWORD_PTR refData) {
+    MainWindow* mainWin = (MainWindow*)refData;
+
+    if (msg == WM_NCDESTROY) {
+        RemoveWindowSubclass(hwnd, ListBoxSubclassProc, id);
+    }
+
+    if (msg == WM_KEYDOWN) {
         // Stop timer on any key press
         if (mainWin->timerActive) {
             StopTimer(mainWin);
@@ -127,7 +130,7 @@ LRESULT CALLBACK ListBoxSubclassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM 
         }
     }
     
-    if (msg == WM_CHAR && mainWin) {
+    if (msg == WM_CHAR) {
         // Stop timer on any character input
         if (mainWin->timerActive) {
             StopTimer(mainWin);
@@ -144,8 +147,7 @@ LRESULT CALLBACK ListBoxSubclassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM 
         }
     }
     
-    // Call original ListBox procedure
-    return CallWindowProc(originalListBoxProc, hwnd, msg, wParam, lParam);
+    return DefSubclassProc(hwnd, msg, wParam, lParam);
 }
 
 void RefreshCommandList(MainWindow* mainWin) {
@@ -326,8 +328,8 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
             SendMessage(mainWin->countdownLabel, WM_SETFONT, (WPARAM)hFont, TRUE);
             
             // Subclass ListBox to intercept key presses
-            originalListBoxProc = (WNDPROC)SetWindowLongPtr(mainWin->listBox, 
-                GWLP_WNDPROC, (LONG_PTR)ListBoxSubclassProc);
+            SetWindowSubclass(mainWin->listBox, ListBoxSubclassProc,
+                SUBCLASS_ID, (DWORD_PTR)mainWin);
             
             // Fill ListBox with commands
             RefreshCommandList(mainWin);
@@ -368,10 +370,10 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
             SendMessage(mainWin->settingsBtn, WM_SETFONT, (WPARAM)hFont, TRUE);
             
             // Subclass Register and Settings buttons to intercept Tab key
-            originalRegisterButtonProc = (WNDPROC)SetWindowLongPtr(mainWin->registerBtn,
-                GWLP_WNDPROC, (LONG_PTR)ButtonSubclassProc);
-            originalSettingsButtonProc = (WNDPROC)SetWindowLongPtr(mainWin->settingsBtn,
-                GWLP_WNDPROC, (LONG_PTR)ButtonSubclassProc);
+            SetWindowSubclass(mainWin->registerBtn, ButtonSubclassProc,
+                SUBCLASS_ID, (DWORD_PTR)mainWin);
+            SetWindowSubclass(mainWin->settingsBtn, ButtonSubclassProc,
+                SUBCLASS_ID, (DWORD_PTR)mainWin);
             
             // Set focus to ListBox
             SetFocus(mainWin->listBox);
