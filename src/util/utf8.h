@@ -8,11 +8,20 @@
 // string (config values, URLs, paths) is UTF-8; UTF-16 is used only at Win32
 // API boundaries. Both helpers always NUL-terminate and, when the destination
 // is too small, truncate rather than fail.
+//
+// A destination of exactly one unit is handled before the conversion call:
+// asked for a zero-length output, MultiByteToWideChar and WideCharToMultiByte
+// report the size the result *would* need instead of converting, and taking
+// that count for a written length would place the terminator past the end of
+// the buffer.
 
 // Convert NUL-terminated UTF-8 to UTF-16. Returns the length in wide
 // characters (0 on empty input or conversion failure).
 static inline int Utf8ToWide(const char* utf8, wchar_t* out, int outChars) {
     if (outChars <= 0) return 0;
+    out[0] = L'\0';
+    if (outChars == 1) return 0;  // room for the terminator only
+
     int len = (int)strlen(utf8);
     while (len > 0) {
         int n = MultiByteToWideChar(CP_UTF8, 0, utf8, len, out, outChars - 1);
@@ -22,7 +31,6 @@ static inline int Utf8ToWide(const char* utf8, wchar_t* out, int outChars) {
         }
         len--;  // destination too small: retry with a shorter prefix
     }
-    out[0] = L'\0';
     return 0;
 }
 
@@ -30,6 +38,9 @@ static inline int Utf8ToWide(const char* utf8, wchar_t* out, int outChars) {
 // (0 on empty input or conversion failure).
 static inline int WideToUtf8(const wchar_t* wide, char* out, int outBytes) {
     if (outBytes <= 0) return 0;
+    out[0] = '\0';
+    if (outBytes == 1) return 0;  // room for the terminator only
+
     int len = (int)wcslen(wide);
     while (len > 0) {
         int n = WideCharToMultiByte(CP_UTF8, 0, wide, len, out, outBytes - 1, NULL, NULL);
@@ -39,7 +50,6 @@ static inline int WideToUtf8(const wchar_t* wide, char* out, int outBytes) {
         }
         len--;  // destination too small: retry with a shorter prefix
     }
-    out[0] = '\0';
     return 0;
 }
 
