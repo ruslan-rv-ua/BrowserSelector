@@ -6,12 +6,43 @@
 #include <windows.h>
 
 void GetConfigPath(const char* exePath, char* configPath) {
-    strcpy(configPath, exePath);
-    char* lastSlash = strrchr(configPath, '\\');
+    const char* lastSlash = strrchr(exePath, '\\');
     if (lastSlash) {
-        *(lastSlash + 1) = '\0';
-        strcat(configPath, "config.json");
+        int dirLen = (int)(lastSlash - exePath + 1);
+        snprintf(configPath, MAX_PATH, "%.*sconfig.json", dirLen, exePath);
+    } else {
+        snprintf(configPath, MAX_PATH, "config.json");
     }
+}
+
+// Serialize and write atomically: write to a temp file next to the target,
+// then rename over it, so a failure mid-write cannot destroy the existing config.
+static int WriteJsonToFile(cJSON* json, const char* configPath) {
+    char* jsonString = cJSON_Print(json);
+    if (!jsonString) {
+        return 0;
+    }
+
+    char tempPath[MAX_PATH + 8];
+    snprintf(tempPath, sizeof(tempPath), "%s.tmp", configPath);
+
+    int success = 0;
+    FILE* file = fopen(tempPath, "w");
+    if (file) {
+        success = fputs(jsonString, file) >= 0;
+        if (fclose(file) != 0) {
+            success = 0;
+        }
+        if (success) {
+            success = MoveFileExA(tempPath, configPath, MOVEFILE_REPLACE_EXISTING) != 0;
+        }
+        if (!success) {
+            remove(tempPath);
+        }
+    }
+
+    cJSON_free(jsonString);
+    return success;
 }
 
 int CreateDefaultConfig(const char* configPath) {
@@ -30,7 +61,8 @@ int CreateDefaultConfig(const char* configPath) {
     // Copy to Clipboard (default)
     cJSON* clipboard = cJSON_CreateObject();
     cJSON_AddStringToObject(clipboard, "name", "Copy to Clipboard");
-    cJSON_AddStringToObject(clipboard, "command", "echo {url} | clip");
+    // No space before the pipe: echo would include it in the copied text
+    cJSON_AddStringToObject(clipboard, "command", "echo {url}| clip");
     cJSON_AddItemToArray(commands, clipboard);
 
     // Chrome Incognito
@@ -52,20 +84,11 @@ int CreateDefaultConfig(const char* configPath) {
     cJSON_AddItemToArray(commands, helium);
     
     cJSON_AddItemToObject(json, "commands", commands);
-    
+
     // Write to file
-    char* jsonString = cJSON_Print(json);
-    FILE* file = fopen(configPath, "w");
-    int success = 0;
-    if (file) {
-        fputs(jsonString, file);
-        fclose(file);
-        success = 1;
-    }
-    
-    cJSON_free(jsonString);
+    int success = WriteJsonToFile(json, configPath);
     cJSON_Delete(json);
-    
+
     return success;
 }
 
@@ -89,9 +112,13 @@ int LoadConfig(const char* exePath, Configuration* config) {
     // Read file
     fseek(file, 0, SEEK_END);
     long fileSize = ftell(file);
+    if (fileSize < 0) {
+        fclose(file);
+        return CONFIG_READ_ERROR;
+    }
     fseek(file, 0, SEEK_SET);
-    
-    char* jsonString = (char*)malloc(fileSize + 1);
+
+    char* jsonString = (char*)malloc((size_t)fileSize + 1);
     if (!jsonString) {
         fclose(file);
         return CONFIG_MEMORY_ERROR;
@@ -156,8 +183,9 @@ int LoadConfig(const char* exePath, Configuration* config) {
     
     cJSON_Delete(json);
     
-    // Validate defaultCommandIndex
-    if (config->settings.defaultCommandIndex >= config->commandCount) {
+    // Validate defaultCommandIndex (a config edited by hand may hold anything)
+    if (config->settings.defaultCommandIndex < 0 ||
+        config->settings.defaultCommandIndex >= config->commandCount) {
         config->settings.defaultCommandIndex = 0;
     }
     
@@ -189,19 +217,10 @@ int SaveConfig(const char* exePath, const Configuration* config) {
         cJSON_AddItemToArray(commands, command);
     }
     cJSON_AddItemToObject(json, "commands", commands);
-    
+
     // Write to file
-    char* jsonString = cJSON_Print(json);
-    FILE* file = fopen(configPath, "w");
-    int success = 0;
-    if (file) {
-        fputs(jsonString, file);
-        fclose(file);
-        success = 1;
-    }
-    
-    cJSON_free(jsonString);
+    int success = WriteJsonToFile(json, configPath);
     cJSON_Delete(json);
-    
+
     return success;
 }
