@@ -9,6 +9,12 @@
 #define MAX_COMMAND_LENGTH 512
 #define MAX_COMMANDS 50
 
+// Auto-open countdown, in seconds. The settings window offers this range and
+// LoadConfig clamps to it, so the timer never sees a value outside it.
+#define MIN_WAIT_TIME 1
+#define MAX_WAIT_TIME 10
+#define DEFAULT_WAIT_TIME 10
+
 // LoadConfig return codes. There is no "not found" code: a missing file is
 // created from the defaults and then read back, so it succeeds or fails as a
 // read.

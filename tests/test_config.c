@@ -221,10 +221,10 @@ static void OutOfRangeDefaultIndexFallsBackToTheFirstCommand(void) {
     RemoveTestDir(&dir);
 }
 
-// Current behaviour, recorded rather than endorsed: waitTime is clamped to
-// 1-10 by the settings dialog but not when it is read, so a hand-edited file
-// reaches the auto-open timer unchecked. Recorded in AUDIT.md.
-static void WaitTimeIsReadWithoutValidation(void) {
+// config.json is a plain text file the user may edit, and the 1-10 second
+// range is otherwise enforced only by the settings dialog, so a value from
+// the file reaches the auto-open timer.
+static void OutOfRangeWaitTimeIsClampedToTheOfferedRange(void) {
     TestDir dir;
     if (!CHECK(MakeTestDir(&dir, L"waittime"))) return;
 
@@ -233,7 +233,19 @@ static void WaitTimeIsReadWithoutValidation(void) {
 
     snprintf(json, sizeof(json), kTwoCommands, 0, 3600);
     CHECK_INT(LoadFromJson(&dir, json, &config), CONFIG_OK);
-    CHECK_INT(config.settings.waitTime, 3600);
+    CHECK_INT(config.settings.waitTime, 10);
+
+    snprintf(json, sizeof(json), kTwoCommands, 0, 0);  // no countdown at all
+    CHECK_INT(LoadFromJson(&dir, json, &config), CONFIG_OK);
+    CHECK_INT(config.settings.waitTime, 1);
+
+    snprintf(json, sizeof(json), kTwoCommands, 0, -5);
+    CHECK_INT(LoadFromJson(&dir, json, &config), CONFIG_OK);
+    CHECK_INT(config.settings.waitTime, 1);
+
+    snprintf(json, sizeof(json), kTwoCommands, 0, 4);  // in range, kept
+    CHECK_INT(LoadFromJson(&dir, json, &config), CONFIG_OK);
+    CHECK_INT(config.settings.waitTime, 4);
 
     RemoveTestDir(&dir);
 }
@@ -402,7 +414,7 @@ void RunConfigTests(void) {
     MissingConfigIsCreatedFromDefaults();
     MalformedJsonIsReportedNotGuessedAt();
     OutOfRangeDefaultIndexFallsBackToTheFirstCommand();
-    WaitTimeIsReadWithoutValidation();
+    OutOfRangeWaitTimeIsClampedToTheOfferedRange();
     MissingSettingsFallBackToDefaults();
     IncompleteCommandEntriesAreSkipped();
     CommandCountIsCappedAtMaxCommands();

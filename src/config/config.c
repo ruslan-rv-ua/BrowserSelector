@@ -71,7 +71,7 @@ int CreateDefaultConfig(const char* configPath) {
     // Add settings
     cJSON* settings = cJSON_CreateObject();
     cJSON_AddNumberToObject(settings, "defaultCommandIndex", 3);  // Helium as default
-    cJSON_AddNumberToObject(settings, "waitTime", 10);
+    cJSON_AddNumberToObject(settings, "waitTime", DEFAULT_WAIT_TIME);
     cJSON_AddItemToObject(json, "settings", settings);
     
     // Add default commands
@@ -157,7 +157,7 @@ int LoadConfig(const char* exePath, Configuration* config) {
     
     // Initialize defaults
     config->settings.defaultCommandIndex = 0;
-    config->settings.waitTime = 10;
+    config->settings.waitTime = DEFAULT_WAIT_TIME;
     config->commandCount = 0;
     
     // Read settings
@@ -206,6 +206,15 @@ int LoadConfig(const char* exePath, Configuration* config) {
     if (config->settings.defaultCommandIndex < 0 ||
         config->settings.defaultCommandIndex >= config->commandCount) {
         config->settings.defaultCommandIndex = 0;
+    }
+
+    // Same for waitTime: the settings window is the only place that keeps it
+    // within 1-10 seconds, so an edited file could otherwise hand the auto-open
+    // timer a countdown of an hour, or one that never starts.
+    if (config->settings.waitTime < MIN_WAIT_TIME) {
+        config->settings.waitTime = MIN_WAIT_TIME;
+    } else if (config->settings.waitTime > MAX_WAIT_TIME) {
+        config->settings.waitTime = MAX_WAIT_TIME;
     }
     
     return CONFIG_OK;

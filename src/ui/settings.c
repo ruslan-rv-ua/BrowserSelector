@@ -126,7 +126,7 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
             SendMessage(data->waitTimeSpin, WM_SETFONT, (WPARAM)hFont, TRUE);
             
             // Set spin control range and buddy
-            SendMessage(data->waitTimeSpin, UDM_SETRANGE, 0, MAKELONG(10, 1)); // Min=1, Max=10
+            SendMessage(data->waitTimeSpin, UDM_SETRANGE, 0, MAKELONG(MAX_WAIT_TIME, MIN_WAIT_TIME));
             SendMessage(data->waitTimeSpin, UDM_SETBUDDY, (WPARAM)data->waitTimeEdit, 0);
             SendMessage(data->waitTimeSpin, UDM_SETPOS, 0, MAKELONG(data->config->settings.waitTime, 0));
             
@@ -202,13 +202,13 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
                     GetWindowTextA(data->waitTimeEdit, buffer, sizeof(buffer));
                     
                     int waitTime = atoi(buffer);
-                    if (waitTime < 1) {
-                        waitTime = 1;
+                    if (waitTime < MIN_WAIT_TIME) {
+                        waitTime = MIN_WAIT_TIME;
                         snprintf(buffer, sizeof(buffer), "%d", waitTime);
                         SetWindowTextA(data->waitTimeEdit, buffer);
                         SendMessage(data->waitTimeSpin, UDM_SETPOS, 0, MAKELONG(waitTime, 0));
-                    } else if (waitTime > 10) {
-                        waitTime = 10;
+                    } else if (waitTime > MAX_WAIT_TIME) {
+                        waitTime = MAX_WAIT_TIME;
                         snprintf(buffer, sizeof(buffer), "%d", waitTime);
                         SetWindowTextA(data->waitTimeEdit, buffer);
                         SendMessage(data->waitTimeSpin, UDM_SETPOS, 0, MAKELONG(waitTime, 0));
