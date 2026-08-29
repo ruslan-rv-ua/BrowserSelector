@@ -10,18 +10,10 @@ SRC_DIR = src
 OBJ_DIR = obj
 BIN_DIR = bin
 
-# Source files
-SOURCES = $(SRC_DIR)/main.c \
-          $(SRC_DIR)/config/config.c \
-          $(SRC_DIR)/ui/mainwindow.c \
-          $(SRC_DIR)/ui/settings.c \
-          $(SRC_DIR)/ui/commandeditor.c \
-          $(SRC_DIR)/executor/executor.c \
-          $(SRC_DIR)/registry/registry.c \
-          $(SRC_DIR)/i18n/i18n.c \
-          include/cJSON.c
+# Source files (compiled into a flat obj/ directory; vpath resolves the dirs)
+vpath %.c $(SRC_DIR) $(SRC_DIR)/config $(SRC_DIR)/ui $(SRC_DIR)/executor \
+          $(SRC_DIR)/registry $(SRC_DIR)/i18n include
 
-# Object files
 OBJECTS = $(OBJ_DIR)/main.o \
           $(OBJ_DIR)/config.o \
           $(OBJ_DIR)/mainwindow.o \
@@ -32,55 +24,36 @@ OBJECTS = $(OBJ_DIR)/main.o \
           $(OBJ_DIR)/i18n.o \
           $(OBJ_DIR)/cJSON.o
 
+DEPS = $(OBJECTS:.o=.d)
+
 RESOURCE_OBJ = $(OBJ_DIR)/app.res
 
 # Target executable
 TARGET = $(BIN_DIR)/BrowserSelector.exe
 
 # Default target
-all: directories $(TARGET)
+all: $(TARGET)
 	@echo Build complete: $(TARGET)
 
-# Create directories
-directories:
-	@mkdir -p $(OBJ_DIR)
-	@mkdir -p $(BIN_DIR)
+# Compile source files; -MMD -MP records header dependencies so editing a
+# header rebuilds the files that include it
+$(OBJ_DIR)/%.o: %.c | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-# Compile source files
-$(OBJ_DIR)/main.o: $(SRC_DIR)/main.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/config.o: $(SRC_DIR)/config/config.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/mainwindow.o: $(SRC_DIR)/ui/mainwindow.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/settings.o: $(SRC_DIR)/ui/settings.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/commandeditor.o: $(SRC_DIR)/ui/commandeditor.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/executor.o: $(SRC_DIR)/executor/executor.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/registry.o: $(SRC_DIR)/registry/registry.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/i18n.o: $(SRC_DIR)/i18n/i18n.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/cJSON.o: include/cJSON.c
-	$(CC) $(CFLAGS) -c $< -o $@
+-include $(DEPS)
 
 # Compile resource file with UTF-8 code page
-$(RESOURCE_OBJ): resources/app.rc resources/strings.rc
+$(RESOURCE_OBJ): resources/app.rc resources/strings.rc | $(OBJ_DIR)
 	$(WINDRES) --codepage=65001 -I$(SRC_DIR) resources/app.rc -O coff -o $(RESOURCE_OBJ)
 
 # Link executable
-$(TARGET): $(OBJECTS) $(RESOURCE_OBJ)
+$(TARGET): $(OBJECTS) $(RESOURCE_OBJ) | $(BIN_DIR)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+
+# Create directories (order-only prerequisites, so timestamp churn on the
+# directories does not trigger rebuilds)
+$(OBJ_DIR) $(BIN_DIR):
+	@mkdir -p $@
 
 # Clean build files
 clean:
@@ -90,13 +63,15 @@ clean:
 # Release build (optimized, stripped)
 release: CFLAGS += -DNDEBUG -Os
 release: LDFLAGS += -s
-release: clean all
+release: clean
+	@$(MAKE) --no-print-directory all CFLAGS="$(CFLAGS)" LDFLAGS="$(LDFLAGS)"
 	@echo Release build complete
 
-# Debug build
+# Debug build (console subsystem for stdio, still statically linked)
 debug: CFLAGS += -g -DDEBUG
-debug: LDFLAGS = -mconsole -static-libgcc
-debug: clean all
+debug: LDFLAGS = -mconsole -static-libgcc -static
+debug: clean
+	@$(MAKE) --no-print-directory all CFLAGS="$(CFLAGS)" LDFLAGS="$(LDFLAGS)"
 	@echo Debug build complete
 
 # Run the application
@@ -108,4 +83,4 @@ install: all
 	cp config.json $(BIN_DIR)/
 	@echo Installation complete
 
-.PHONY: all clean release debug run install directories
+.PHONY: all clean release debug run install
