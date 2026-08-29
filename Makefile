@@ -55,6 +55,27 @@ $(TARGET): $(OBJECTS) $(RESOURCE_OBJ) | $(BIN_DIR)
 $(OBJ_DIR) $(BIN_DIR):
 	@mkdir -p $@
 
+# Tests
+#
+# One console executable that asserts and returns non-zero on failure; no
+# framework. The suites reach the escaping helpers by including
+# src/executor/executor.c, so executor.o is deliberately left out of the link
+# and the objects below are the only ones the tests need.
+TEST_DIR = tests
+TEST_TARGET = $(BIN_DIR)/run_tests.exe
+TEST_SOURCES = $(TEST_DIR)/test_main.c \
+               $(TEST_DIR)/test_utf8.c \
+               $(TEST_DIR)/test_executor.c \
+               $(TEST_DIR)/test_config.c
+TEST_OBJECTS = $(OBJ_DIR)/config.o $(OBJ_DIR)/i18n.o $(OBJ_DIR)/cJSON.o
+TEST_LDFLAGS = -mconsole -static-libgcc -static
+
+$(TEST_TARGET): $(TEST_SOURCES) $(TEST_DIR)/test.h $(TEST_OBJECTS) | $(BIN_DIR)
+	$(CC) $(CFLAGS) $(TEST_LDFLAGS) -o $@ $(TEST_SOURCES) $(TEST_OBJECTS) $(LIBS)
+
+test: $(TEST_TARGET)
+	@$(TEST_TARGET)
+
 # Clean build files
 clean:
 	rm -rf $(OBJ_DIR) $(BIN_DIR)
@@ -83,4 +104,4 @@ install: all
 	cp config.json $(BIN_DIR)/
 	@echo Installation complete
 
-.PHONY: all clean release debug run install
+.PHONY: all test clean release debug run install
