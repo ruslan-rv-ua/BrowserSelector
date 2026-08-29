@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **URLs are escaped before reaching `cmd.exe`.** The URL was previously substituted into the command line verbatim, so a crafted link such as `http://example.com/&calc.exe` executed arbitrary commands — reachable from any link clicked while BrowserSelector is the default browser. Characters invalid in URLs are now percent-encoded, shell separators that are valid in URLs (`&`, `|`, parentheses) are escaped, and a stray `%` is encoded so environment variables cannot be expanded.
 
 ### Fixed
+- A command template that wraps the placeholder in quotes — `chrome.exe "{url}"` — no longer receives a stray `^` in the URL. Caret escaping only works outside double quotes, so escaping is now chosen by where the `{url}` placeholder sits in the template; inside quotes the shell separators are already inert and are left alone
 - URLs containing `&` — that is, nearly every query string — are no longer cut off at the first `&`
 - Non-ASCII text survives end to end. URLs, command names and installation paths are carried as UTF-8 and converted to UTF-16 only at Windows API boundaries; previously anything outside the system code page (Cyrillic URLs, localized command names, a user folder with non-Latin characters) was mangled
 - `config.json` is written atomically, so an interrupted save can no longer destroy an existing configuration

@@ -7,16 +7,39 @@
 #include <ctype.h>
 #include <windows.h>
 
+// cmd.exe keeps a single quoting state while parsing a command line: every
+// double quote toggles it. Report whether the {url} placeholder that
+// ReplaceUrlPlaceholder substitutes -- the first one -- sits inside a quoted
+// region, because that decides how the URL has to be escaped.
+static int PlaceholderIsQuoted(const char* command) {
+    int inQuotes = 0;
+    for (const char* p = command; *p; p++) {
+        if (strncmp(p, "{url}", 5) == 0) return inQuotes;
+        // outside quotes a caret escapes the next character, so a quote
+        // following it does not toggle the state
+        if (*p == '^' && !inQuotes && p[1]) {
+            p++;
+            continue;
+        }
+        if (*p == '"') inQuotes = !inQuotes;
+    }
+    return 0;  // no placeholder; the caller substitutes nothing
+}
+
 // The URL comes from whatever link the user clicked, so it is untrusted input
 // that gets substituted into a cmd.exe command line. Neutralize it:
 //  - characters that are invalid in a URL anyway ( " < > ^ ` { } space, controls)
 //    are percent-encoded, which does not change the URL's meaning;
-//  - cmd separators that ARE valid URL characters (& | ( )) are caret-escaped
-//    so cmd.exe passes them through literally (note: caret escaping assumes the
-//    {url} placeholder is not wrapped in double quotes in the command template);
+//  - cmd separators that ARE valid URL characters (& | ( )) are caret-escaped so
+//    cmd.exe passes them through literally -- but only when the placeholder sits
+//    outside double quotes. Inside quotes those characters are already inert and
+//    a caret is an ordinary character, so a caret there would reach the launched
+//    program as part of the URL;
 //  - a stray % that is not part of a %XX sequence becomes %25 so cmd.exe cannot
 //    expand environment variables embedded in the URL (e.g. %USERNAME%).
-static char* EscapeUrlForCmd(const char* url) {
+// Percent-encoding the double quote is what makes the quoted case safe: the URL
+// cannot close the quoted region it was substituted into.
+static char* EscapeUrlForCmd(const char* url, int insideQuotes) {
     size_t len = strlen(url);
     char* result = (char*)malloc(len * 3 + 1);  // worst case: every char -> %XX
     if (!result) return NULL;
@@ -36,7 +59,7 @@ static char* EscapeUrlForCmd(const char* url) {
                 break;
 
             case '&': case '|': case '(': case ')':
-                *out++ = '^';
+                if (!insideQuotes) *out++ = '^';
                 *out++ = (char)c;
                 break;
 
@@ -92,7 +115,7 @@ static char* ReplaceUrlPlaceholder(const char* command, const char* url) {
 int ExecuteCommand(const Command* command, const char* url) {
     char* safeUrl = NULL;
     if (url) {
-        safeUrl = EscapeUrlForCmd(url);
+        safeUrl = EscapeUrlForCmd(url, PlaceholderIsQuoted(command->command));
         if (!safeUrl) {
             MessageBoxW(NULL, I18n_GetStringW(IDS_MEMORY_ERROR),
                        I18n_GetStringW(IDS_ERROR), MB_OK | MB_ICONERROR);
