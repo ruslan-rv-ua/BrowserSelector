@@ -9,26 +9,7 @@ re-investigated.
 
 ---
 
-## 1. URL scheme is never validated — HIGH
-
-**Where:** [`src/main.c:16`](src/main.c#L16) (`GetUrlArgument`), consumed by
-[`src/executor/executor.c:116`](src/executor/executor.c#L116)
-
-The first command-line argument is accepted as-is. Nothing checks that it is an
-`http` or `https` URL, so `file://`, `javascript:` and the application's own
-`browserselector:` scheme all flow through to the configured command.
-
-Escaping (already in place) removes the command-injection consequence, which
-is why this is hardening rather than an active vulnerability. But a defence in
-depth belongs here: this program is registered as a system-wide protocol handler,
-so the argument is attacker-influenced by design.
-
-**Direction:** validate the scheme before use and reject anything that is not
-`http://` or `https://`, with a visible message rather than a silent exit.
-
----
-
-## 2. README no longer matches the code — MEDIUM
+## 1. README no longer matches the code — MEDIUM
 
 **Where:** [`README.md:160`](README.md#L160) and [`README.md:188`](README.md#L188)
 
@@ -44,7 +25,7 @@ quote-aware.
 
 ---
 
-## 3. Unsafe registry read in `IsDefaultBrowser` — MEDIUM
+## 2. Unsafe registry read in `IsDefaultBrowser` — MEDIUM
 
 **Where:** [`src/registry/registry.c:194`](src/registry/registry.c#L194) and
 [`src/registry/registry.c:206`](src/registry/registry.c#L206)
@@ -71,7 +52,7 @@ a tidiness matter, unlike the two reads above.
 
 ---
 
-## 4. No automated tests — MEDIUM
+## 3. No automated tests — MEDIUM
 
 There are no tests in the repository. Every defect fixed in this round lived in
 pure, GUI-free logic that is straightforward to test directly:
@@ -97,6 +78,7 @@ branch merged with `--no-ff`; user-visible entries are also in
 
 | Finding | Commit |
 |---|---|
+| URL scheme never validated; non-web links reached the command | `1753fd8` |
 | Configuration save failures were silent in the settings window | `7cb25ef` |
 | Window subclassing through file-scope `WNDPROC` globals | `9585cd3` |
 | Dead `I18n_GetStringA` and `CONFIG_FILE_NOT_FOUND` declarations | `5543755` |
