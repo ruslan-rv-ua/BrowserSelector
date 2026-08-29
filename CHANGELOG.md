@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - **URLs are escaped before reaching `cmd.exe`.** The URL was previously substituted into the command line verbatim, so a crafted link such as `http://example.com/&calc.exe` executed arbitrary commands — reachable from any link clicked while BrowserSelector is the default browser. Characters invalid in URLs are now percent-encoded, shell separators that are valid in URLs (`&`, `|`, parentheses) are escaped, and a stray `%` is encoded so environment variables cannot be expanded.
+- **Only `http://` and `https://` links are opened.** BrowserSelector is registered as a system-wide protocol handler, so the link it is handed is untrusted input, and `file://`, `javascript:` and its own `browserselector:` scheme previously reached the configured command unchecked. A link with any other scheme is now refused with a message naming it
 
 ### Fixed
 - A settings change that cannot be written to `config.json` now shows an error message instead of failing silently. Previously the change looked successful and was quietly lost on restart — reachable in practice whenever BrowserSelector sits in a folder the user cannot write to, such as `Program Files`

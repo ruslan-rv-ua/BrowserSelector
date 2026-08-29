@@ -36,6 +36,16 @@ static char* GetUrlArgument(void) {
     return url;
 }
 
+// Windows hands this program whatever link was clicked, and it is registered as
+// a system-wide protocol handler, so the argument is attacker-influenced by
+// design. Only web links have any business reaching a browser command line, so
+// anything else -- file://, javascript:, the application's own browserselector:
+// scheme -- is rejected before it is used.
+static int IsWebUrl(const char* url) {
+    return _strnicmp(url, "http://", 7) == 0 ||
+           _strnicmp(url, "https://", 8) == 0;
+}
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
                    LPSTR lpCmdLine, int nCmdShow) {
     (void)hPrevInstance;  // Unused
@@ -58,6 +68,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
     // Parse command line
     char* arg = GetUrlArgument();
+
+    if (arg && !IsWebUrl(arg)) {
+        wchar_t wideUrl[256];
+        wchar_t message[512];
+        Utf8ToWide(arg, wideUrl, 256);  // truncates a long URL rather than failing
+        swprintf(message, 512, I18n_GetStringW(IDS_INVALID_URL_MSG), wideUrl);
+        MessageBoxW(NULL, message, I18n_GetStringW(IDS_ERROR), MB_OK | MB_ICONERROR);
+        free(arg);
+        return 1;
+    }
 
     // Load configuration
     Configuration config;

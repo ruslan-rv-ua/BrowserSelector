@@ -68,6 +68,7 @@ BEGIN
     IDS_CMD_NOT_FOUND_HINT      "Make sure the program is installed and in your PATH, or use an absolute path."
     IDS_LAUNCH_FAILED           "Failed to launch: %s\nError code: %lu"
     IDS_MEMORY_ERROR            "Failed to allocate memory"
+    IDS_INVALID_URL_MSG         "Only http:// and https:// links can be opened.\n\nRejected link:\n%ls"
 END
 
 STRINGTABLE
@@ -170,6 +171,7 @@ BEGIN
     IDS_CMD_NOT_FOUND_HINT      "Переконайтесь, що програма встановлена та є в PATH, або вкажіть повний шлях."
     IDS_LAUNCH_FAILED           "Не вдалося запустити: %s\nКод помилки: %lu"
     IDS_MEMORY_ERROR            "Не вдалося виділити пам'ять"
+    IDS_INVALID_URL_MSG         "Відкривати можна лише посилання http:// та https://.\n\nВідхилене посилання:\n%ls"
 END
 
 STRINGTABLE
@@ -272,6 +274,7 @@ BEGIN
     IDS_CMD_NOT_FOUND_HINT      "Stellen Sie sicher, dass das Programm installiert und im PATH ist, oder verwenden Sie einen absoluten Pfad."
     IDS_LAUNCH_FAILED           "Starten fehlgeschlagen: %s\nFehlercode: %lu"
     IDS_MEMORY_ERROR            "Speicherzuweisung fehlgeschlagen"
+    IDS_INVALID_URL_MSG         "Es können nur Links mit http:// und https:// geöffnet werden.\n\nAbgelehnter Link:\n%ls"
 END
 
 STRINGTABLE
@@ -374,6 +377,7 @@ BEGIN
     IDS_CMD_NOT_FOUND_HINT      "Assurez-vous que le programme est installé et dans le PATH, ou utilisez un chemin absolu."
     IDS_LAUNCH_FAILED           "Échec du lancement: %s\nCode d'erreur: %lu"
     IDS_MEMORY_ERROR            "Échec de l'allocation de mémoire"
+    IDS_INVALID_URL_MSG         "Seuls les liens http:// et https:// peuvent être ouverts.\n\nLien rejeté:\n%ls"
 END
 
 STRINGTABLE
@@ -476,6 +480,7 @@ BEGIN
     IDS_CMD_NOT_FOUND_HINT      "Asegúrese de que el programa está instalado y en el PATH, o use una ruta absoluta."
     IDS_LAUNCH_FAILED           "Error al iniciar: %s\nCódigo de error: %lu"
     IDS_MEMORY_ERROR            "Error al asignar memoria"
+    IDS_INVALID_URL_MSG         "Solo se pueden abrir enlaces http:// y https://.\n\nEnlace rechazado:\n%ls"
 END
 
 STRINGTABLE
@@ -578,6 +583,7 @@ BEGIN
     IDS_CMD_NOT_FOUND_HINT      "Assicurati che il programma sia installato e nel PATH, o usa un percorso assoluto."
     IDS_LAUNCH_FAILED           "Avvio fallito: %s\nCodice errore: %lu"
     IDS_MEMORY_ERROR            "Allocazione memoria fallita"
+    IDS_INVALID_URL_MSG         "È possibile aprire solo collegamenti http:// e https://.\n\nCollegamento rifiutato:\n%ls"
 END
 
 STRINGTABLE
@@ -680,6 +686,7 @@ BEGIN
     IDS_CMD_NOT_FOUND_HINT      "Upewnij się, że program jest zainstalowany i w PATH, lub użyj ścieżki bezwzględnej."
     IDS_LAUNCH_FAILED           "Uruchomienie nie powiodło się: %s\nKod błędu: %lu"
     IDS_MEMORY_ERROR            "Nie udało się przydzielić pamięci"
+    IDS_INVALID_URL_MSG         "Można otwierać tylko odnośniki http:// i https://.\n\nOdrzucony odnośnik:\n%ls"
 END
 
 STRINGTABLE
@@ -782,6 +789,7 @@ BEGIN
     IDS_CMD_NOT_FOUND_HINT      "Zorg ervoor dat het programma is geïnstalleerd en in het PATH staat, of gebruik een absoluut pad."
     IDS_LAUNCH_FAILED           "Starten mislukt: %s\nFoutcode: %lu"
     IDS_MEMORY_ERROR            "Geheugentoewijzing mislukt"
+    IDS_INVALID_URL_MSG         "Alleen koppelingen met http:// en https:// kunnen worden geopend.\n\nGeweigerde koppeling:\n%ls"
 END
 
 STRINGTABLE
@@ -884,6 +892,7 @@ BEGIN
     IDS_CMD_NOT_FOUND_HINT      "Certifique-se de que o programa está instalado e no PATH, ou use um caminho absoluto."
     IDS_LAUNCH_FAILED           "Falha ao iniciar: %s\nCódigo de erro: %lu"
     IDS_MEMORY_ERROR            "Falha na alocação de memória"
+    IDS_INVALID_URL_MSG         "Apenas ligações http:// e https:// podem ser abertas.\n\nLigação rejeitada:\n%ls"
 END
 
 STRINGTABLE
