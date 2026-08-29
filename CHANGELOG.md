@@ -24,7 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Set as default browser" goes straight to the Windows default-apps settings page. It previously first tried an undocumented shell32 export, which on current Windows reports success without changing anything — and the code took that at its word, so the button could appear to do nothing at all
 - Keyboard handling for the list and the two buttons uses the comctl32 v6 `SetWindowSubclass` API, which keeps the original window procedure per window instead of in file-scope globals
 - Build: header dependencies are tracked, so editing a header rebuilds every file that includes it; `release` and `debug` are safe under `make -j`; the debug build is statically linked again
+- `AGENTS.MD` trimmed from 44 KB to 12 KB. It had been a pre-implementation specification whose pasted sample code no longer matched the program — in places it showed the URL handling as it was before the injection fix — and is now a guide to the conventions and invariants that are not evident from the code itself
 - CI actions moved to the Node 24 runtime (`actions/checkout` v7, `actions/upload-artifact` v7, `softprops/action-gh-release` v3)
+
+### Removed
+- `I18n_GetStringA` and the `CONFIG_FILE_NOT_FOUND` result code, neither of which had any caller. `I18n_GetStringA` converted through the current code page, which is the mangling the UTF-8 work removed
 
 ### Added
 - The executable is built on every push and pull request to `develop`/`main` and kept as a CI artifact, instead of only on release tags
