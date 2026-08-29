@@ -9,9 +9,10 @@
 #define MAX_COMMAND_LENGTH 512
 #define MAX_COMMANDS 50
 
-// LoadConfig return codes
+// LoadConfig return codes. There is no "not found" code: a missing file is
+// created from the defaults and then read back, so it succeeds or fails as a
+// read.
 #define CONFIG_OK               0
-#define CONFIG_FILE_NOT_FOUND   1
 #define CONFIG_PARSE_ERROR      2
 #define CONFIG_READ_ERROR       3
 #define CONFIG_MEMORY_ERROR     4

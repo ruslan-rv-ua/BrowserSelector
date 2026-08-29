@@ -102,10 +102,6 @@ void I18n_Init(HINSTANCE hInstance);
 // Returns pointer to internal buffer - valid until next GetString call
 const wchar_t* I18n_GetStringW(UINT stringId);
 
-// Get localized string as ANSI (UTF-8 converted to current code page)
-// Returns pointer to internal buffer - valid until next GetString call
-const char* I18n_GetStringA(UINT stringId);
-
 // Get current language ID
 LanguageId I18n_GetCurrentLanguage(void);
 
