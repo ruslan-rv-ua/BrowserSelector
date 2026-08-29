@@ -198,19 +198,14 @@ LRESULT CALLBACK SettingsWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
             // Handle WaitTime edit control
             if (LOWORD(wParam) == ID_WAITTIME_EDIT) {
                 if (HIWORD(wParam) == EN_CHANGE) {
-                    char buffer[10];
-                    GetWindowTextA(data->waitTimeEdit, buffer, sizeof(buffer));
+                    wchar_t buffer[16];
+                    GetWindowTextW(data->waitTimeEdit, buffer, sizeof(buffer)/sizeof(wchar_t));
                     
-                    int waitTime = atoi(buffer);
-                    if (waitTime < MIN_WAIT_TIME) {
-                        waitTime = MIN_WAIT_TIME;
-                        snprintf(buffer, sizeof(buffer), "%d", waitTime);
-                        SetWindowTextA(data->waitTimeEdit, buffer);
-                        SendMessage(data->waitTimeSpin, UDM_SETPOS, 0, MAKELONG(waitTime, 0));
-                    } else if (waitTime > MAX_WAIT_TIME) {
-                        waitTime = MAX_WAIT_TIME;
-                        snprintf(buffer, sizeof(buffer), "%d", waitTime);
-                        SetWindowTextA(data->waitTimeEdit, buffer);
+                    int waitTime = _wtoi(buffer);
+                    if (waitTime < MIN_WAIT_TIME || waitTime > MAX_WAIT_TIME) {
+                        waitTime = waitTime < MIN_WAIT_TIME ? MIN_WAIT_TIME : MAX_WAIT_TIME;
+                        swprintf(buffer, sizeof(buffer)/sizeof(wchar_t), L"%d", waitTime);
+                        SetWindowTextW(data->waitTimeEdit, buffer);
                         SendMessage(data->waitTimeSpin, UDM_SETPOS, 0, MAKELONG(waitTime, 0));
                     }
                     

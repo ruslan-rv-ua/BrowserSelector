@@ -1,30 +1,13 @@
 # Code Audit
 
 Findings from a review of the codebase, ordered from most to least critical.
-Reviewed at commit `58c2280` (develop) on 2026-08-29; the open finding below
-was added on 2026-08-29 while writing the test suite.
+Reviewed at commit `58c2280` (develop) on 2026-08-29.
 
-Each finding records where the problem is, why it matters, and a suggested
-direction. Items already fixed are listed at the end so they are not
-re-investigated.
+There are no open findings. Each finding records where the problem is, why it
+matters, and a suggested direction; fixed items move to the table below so they
+are not re-investigated.
 
 ---
-
-## 1. The wait-time field uses the ANSI window-text API — LOW
-
-Three calls in [`src/ui/settings.c`](src/ui/settings.c) — `GetWindowTextA` at
-line 202 and `SetWindowTextA` at 208 and 213 — are the only A-variant Win32
-calls left in `src/`. They read and write the wait-time edit box, whose
-contents are digits, so nothing is mangled in practice and this is not a
-user-visible defect.
-
-It is still worth closing: the "W-variants only" rule in `AGENTS.MD` is easy to
-follow when there are no exceptions and easy to erode once there are, and a
-grep for `*A(` is how that rule gets enforced.
-
-**Direction:** switch to `GetWindowTextW`/`SetWindowTextW` with a `wchar_t`
-buffer and `_wtoi`, or read the value from the up-down control with `UDM_GETPOS`
-and drop the text parsing entirely.
 
 ## Already fixed
 
@@ -34,6 +17,7 @@ branch merged with `--no-ff`; user-visible entries are also in
 
 | Finding | Commit |
 |---|---|
+| The wait-time field read and wrote its edit box through the ANSI window-text API | `4f53b12` |
 | `waitTime` was read from `config.json` without the 1-10 range check the settings window applies | `514df02` |
 | No automated tests in the repository | `aa857c7` |
 | `Utf8ToWide`/`WideToUtf8` wrote the terminator past a destination sized for it alone | `310e568` |
