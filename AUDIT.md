@@ -78,6 +78,7 @@ branch merged with `--no-ff`; user-visible entries are also in
 
 | Finding | Commit |
 |---|---|
+| Wide arguments printed as a single character (`%s` in `swprintf`) | `c19b5f2` |
 | URL scheme never validated; non-web links reached the command | `1753fd8` |
 | Configuration save failures were silent in the settings window | `7cb25ef` |
 | Window subclassing through file-scope `WNDPROC` globals | `9585cd3` |

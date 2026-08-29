@@ -37,7 +37,7 @@ BEGIN
     IDS_DEFAULT_MARKER          "[default]"
     IDS_MAX_COMMANDS_WARNING    "Maximum number of commands reached"
     IDS_CONFIRM_DELETE_TITLE    "Confirm Delete"
-    IDS_CONFIRM_DELETE_MSG      "Delete '%s'?"
+    IDS_CONFIRM_DELETE_MSG      "Delete '%ls'?"
 END
 
 STRINGTABLE
@@ -64,9 +64,9 @@ BEGIN
     IDS_ERROR                   "Error"
     IDS_WARNING                 "Warning"
     IDS_SUCCESS                 "Success"
-    IDS_CMD_NOT_FOUND           "Command not found: %s"
+    IDS_CMD_NOT_FOUND           "Command not found: %ls"
     IDS_CMD_NOT_FOUND_HINT      "Make sure the program is installed and in your PATH, or use an absolute path."
-    IDS_LAUNCH_FAILED           "Failed to launch: %s\nError code: %lu"
+    IDS_LAUNCH_FAILED           "Failed to launch: %ls\nError code: %lu"
     IDS_MEMORY_ERROR            "Failed to allocate memory"
     IDS_INVALID_URL_MSG         "Only http:// and https:// links can be opened.\n\nRejected link:\n%ls"
 END
@@ -140,7 +140,7 @@ BEGIN
     IDS_DEFAULT_MARKER          "[за замовч.]"
     IDS_MAX_COMMANDS_WARNING    "Досягнуто максимальну кількість команд"
     IDS_CONFIRM_DELETE_TITLE    "Підтвердження видалення"
-    IDS_CONFIRM_DELETE_MSG      "Видалити '%s'?"
+    IDS_CONFIRM_DELETE_MSG      "Видалити '%ls'?"
 END
 
 STRINGTABLE
@@ -167,9 +167,9 @@ BEGIN
     IDS_ERROR                   "Помилка"
     IDS_WARNING                 "Попередження"
     IDS_SUCCESS                 "Успіх"
-    IDS_CMD_NOT_FOUND           "Команду не знайдено: %s"
+    IDS_CMD_NOT_FOUND           "Команду не знайдено: %ls"
     IDS_CMD_NOT_FOUND_HINT      "Переконайтесь, що програма встановлена та є в PATH, або вкажіть повний шлях."
-    IDS_LAUNCH_FAILED           "Не вдалося запустити: %s\nКод помилки: %lu"
+    IDS_LAUNCH_FAILED           "Не вдалося запустити: %ls\nКод помилки: %lu"
     IDS_MEMORY_ERROR            "Не вдалося виділити пам'ять"
     IDS_INVALID_URL_MSG         "Відкривати можна лише посилання http:// та https://.\n\nВідхилене посилання:\n%ls"
 END
@@ -243,7 +243,7 @@ BEGIN
     IDS_DEFAULT_MARKER          "[Standard]"
     IDS_MAX_COMMANDS_WARNING    "Maximale Anzahl an Befehlen erreicht"
     IDS_CONFIRM_DELETE_TITLE    "Löschen bestätigen"
-    IDS_CONFIRM_DELETE_MSG      "'%s' löschen?"
+    IDS_CONFIRM_DELETE_MSG      "'%ls' löschen?"
 END
 
 STRINGTABLE
@@ -270,9 +270,9 @@ BEGIN
     IDS_ERROR                   "Fehler"
     IDS_WARNING                 "Warnung"
     IDS_SUCCESS                 "Erfolg"
-    IDS_CMD_NOT_FOUND           "Befehl nicht gefunden: %s"
+    IDS_CMD_NOT_FOUND           "Befehl nicht gefunden: %ls"
     IDS_CMD_NOT_FOUND_HINT      "Stellen Sie sicher, dass das Programm installiert und im PATH ist, oder verwenden Sie einen absoluten Pfad."
-    IDS_LAUNCH_FAILED           "Starten fehlgeschlagen: %s\nFehlercode: %lu"
+    IDS_LAUNCH_FAILED           "Starten fehlgeschlagen: %ls\nFehlercode: %lu"
     IDS_MEMORY_ERROR            "Speicherzuweisung fehlgeschlagen"
     IDS_INVALID_URL_MSG         "Es können nur Links mit http:// und https:// geöffnet werden.\n\nAbgelehnter Link:\n%ls"
 END
@@ -346,7 +346,7 @@ BEGIN
     IDS_DEFAULT_MARKER          "[par défaut]"
     IDS_MAX_COMMANDS_WARNING    "Nombre maximum de commandes atteint"
     IDS_CONFIRM_DELETE_TITLE    "Confirmer la suppression"
-    IDS_CONFIRM_DELETE_MSG      "Supprimer '%s'?"
+    IDS_CONFIRM_DELETE_MSG      "Supprimer '%ls'?"
 END
 
 STRINGTABLE
@@ -373,9 +373,9 @@ BEGIN
     IDS_ERROR                   "Erreur"
     IDS_WARNING                 "Avertissement"
     IDS_SUCCESS                 "Succès"
-    IDS_CMD_NOT_FOUND           "Commande non trouvée: %s"
+    IDS_CMD_NOT_FOUND           "Commande non trouvée: %ls"
     IDS_CMD_NOT_FOUND_HINT      "Assurez-vous que le programme est installé et dans le PATH, ou utilisez un chemin absolu."
-    IDS_LAUNCH_FAILED           "Échec du lancement: %s\nCode d'erreur: %lu"
+    IDS_LAUNCH_FAILED           "Échec du lancement: %ls\nCode d'erreur: %lu"
     IDS_MEMORY_ERROR            "Échec de l'allocation de mémoire"
     IDS_INVALID_URL_MSG         "Seuls les liens http:// et https:// peuvent être ouverts.\n\nLien rejeté:\n%ls"
 END
@@ -449,7 +449,7 @@ BEGIN
     IDS_DEFAULT_MARKER          "[por defecto]"
     IDS_MAX_COMMANDS_WARNING    "Número máximo de comandos alcanzado"
     IDS_CONFIRM_DELETE_TITLE    "Confirmar eliminación"
-    IDS_CONFIRM_DELETE_MSG      "¿Eliminar '%s'?"
+    IDS_CONFIRM_DELETE_MSG      "¿Eliminar '%ls'?"
 END
 
 STRINGTABLE
@@ -476,9 +476,9 @@ BEGIN
     IDS_ERROR                   "Error"
     IDS_WARNING                 "Advertencia"
     IDS_SUCCESS                 "Éxito"
-    IDS_CMD_NOT_FOUND           "Comando no encontrado: %s"
+    IDS_CMD_NOT_FOUND           "Comando no encontrado: %ls"
     IDS_CMD_NOT_FOUND_HINT      "Asegúrese de que el programa está instalado y en el PATH, o use una ruta absoluta."
-    IDS_LAUNCH_FAILED           "Error al iniciar: %s\nCódigo de error: %lu"
+    IDS_LAUNCH_FAILED           "Error al iniciar: %ls\nCódigo de error: %lu"
     IDS_MEMORY_ERROR            "Error al asignar memoria"
     IDS_INVALID_URL_MSG         "Solo se pueden abrir enlaces http:// y https://.\n\nEnlace rechazado:\n%ls"
 END
@@ -552,7 +552,7 @@ BEGIN
     IDS_DEFAULT_MARKER          "[predefinito]"
     IDS_MAX_COMMANDS_WARNING    "Numero massimo di comandi raggiunto"
     IDS_CONFIRM_DELETE_TITLE    "Conferma eliminazione"
-    IDS_CONFIRM_DELETE_MSG      "Eliminare '%s'?"
+    IDS_CONFIRM_DELETE_MSG      "Eliminare '%ls'?"
 END
 
 STRINGTABLE
@@ -579,9 +579,9 @@ BEGIN
     IDS_ERROR                   "Errore"
     IDS_WARNING                 "Avviso"
     IDS_SUCCESS                 "Successo"
-    IDS_CMD_NOT_FOUND           "Comando non trovato: %s"
+    IDS_CMD_NOT_FOUND           "Comando non trovato: %ls"
     IDS_CMD_NOT_FOUND_HINT      "Assicurati che il programma sia installato e nel PATH, o usa un percorso assoluto."
-    IDS_LAUNCH_FAILED           "Avvio fallito: %s\nCodice errore: %lu"
+    IDS_LAUNCH_FAILED           "Avvio fallito: %ls\nCodice errore: %lu"
     IDS_MEMORY_ERROR            "Allocazione memoria fallita"
     IDS_INVALID_URL_MSG         "È possibile aprire solo collegamenti http:// e https://.\n\nCollegamento rifiutato:\n%ls"
 END
@@ -655,7 +655,7 @@ BEGIN
     IDS_DEFAULT_MARKER          "[domyślna]"
     IDS_MAX_COMMANDS_WARNING    "Osiągnięto maksymalną liczbę poleceń"
     IDS_CONFIRM_DELETE_TITLE    "Potwierdź usunięcie"
-    IDS_CONFIRM_DELETE_MSG      "Usunąć '%s'?"
+    IDS_CONFIRM_DELETE_MSG      "Usunąć '%ls'?"
 END
 
 STRINGTABLE
@@ -682,9 +682,9 @@ BEGIN
     IDS_ERROR                   "Błąd"
     IDS_WARNING                 "Ostrzeżenie"
     IDS_SUCCESS                 "Sukces"
-    IDS_CMD_NOT_FOUND           "Nie znaleziono polecenia: %s"
+    IDS_CMD_NOT_FOUND           "Nie znaleziono polecenia: %ls"
     IDS_CMD_NOT_FOUND_HINT      "Upewnij się, że program jest zainstalowany i w PATH, lub użyj ścieżki bezwzględnej."
-    IDS_LAUNCH_FAILED           "Uruchomienie nie powiodło się: %s\nKod błędu: %lu"
+    IDS_LAUNCH_FAILED           "Uruchomienie nie powiodło się: %ls\nKod błędu: %lu"
     IDS_MEMORY_ERROR            "Nie udało się przydzielić pamięci"
     IDS_INVALID_URL_MSG         "Można otwierać tylko odnośniki http:// i https://.\n\nOdrzucony odnośnik:\n%ls"
 END
@@ -758,7 +758,7 @@ BEGIN
     IDS_DEFAULT_MARKER          "[standaard]"
     IDS_MAX_COMMANDS_WARNING    "Maximum aantal opdrachten bereikt"
     IDS_CONFIRM_DELETE_TITLE    "Verwijderen bevestigen"
-    IDS_CONFIRM_DELETE_MSG      "'%s' verwijderen?"
+    IDS_CONFIRM_DELETE_MSG      "'%ls' verwijderen?"
 END
 
 STRINGTABLE
@@ -785,9 +785,9 @@ BEGIN
     IDS_ERROR                   "Fout"
     IDS_WARNING                 "Waarschuwing"
     IDS_SUCCESS                 "Succes"
-    IDS_CMD_NOT_FOUND           "Opdracht niet gevonden: %s"
+    IDS_CMD_NOT_FOUND           "Opdracht niet gevonden: %ls"
     IDS_CMD_NOT_FOUND_HINT      "Zorg ervoor dat het programma is geïnstalleerd en in het PATH staat, of gebruik een absoluut pad."
-    IDS_LAUNCH_FAILED           "Starten mislukt: %s\nFoutcode: %lu"
+    IDS_LAUNCH_FAILED           "Starten mislukt: %ls\nFoutcode: %lu"
     IDS_MEMORY_ERROR            "Geheugentoewijzing mislukt"
     IDS_INVALID_URL_MSG         "Alleen koppelingen met http:// en https:// kunnen worden geopend.\n\nGeweigerde koppeling:\n%ls"
 END
@@ -861,7 +861,7 @@ BEGIN
     IDS_DEFAULT_MARKER          "[padrão]"
     IDS_MAX_COMMANDS_WARNING    "Número máximo de comandos atingido"
     IDS_CONFIRM_DELETE_TITLE    "Confirmar exclusão"
-    IDS_CONFIRM_DELETE_MSG      "Excluir '%s'?"
+    IDS_CONFIRM_DELETE_MSG      "Excluir '%ls'?"
 END
 
 STRINGTABLE
@@ -888,9 +888,9 @@ BEGIN
     IDS_ERROR                   "Erro"
     IDS_WARNING                 "Aviso"
     IDS_SUCCESS                 "Sucesso"
-    IDS_CMD_NOT_FOUND           "Comando não encontrado: %s"
+    IDS_CMD_NOT_FOUND           "Comando não encontrado: %ls"
     IDS_CMD_NOT_FOUND_HINT      "Certifique-se de que o programa está instalado e no PATH, ou use um caminho absoluto."
-    IDS_LAUNCH_FAILED           "Falha ao iniciar: %s\nCódigo de erro: %lu"
+    IDS_LAUNCH_FAILED           "Falha ao iniciar: %ls\nCódigo de erro: %lu"
     IDS_MEMORY_ERROR            "Falha na alocação de memória"
     IDS_INVALID_URL_MSG         "Apenas ligações http:// e https:// podem ser abertas.\n\nLigação rejeitada:\n%ls"
 END

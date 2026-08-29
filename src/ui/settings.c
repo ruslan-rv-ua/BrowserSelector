@@ -41,7 +41,7 @@ static void RefreshSettingsList(SettingsData* data) {
         Utf8ToWide(data->config->commands[i].name, wideName, MAX_NAME_LENGTH);
         
         if (i == data->config->settings.defaultCommandIndex) {
-            swprintf(itemText, sizeof(itemText)/sizeof(wchar_t), L"%s %s", 
+            swprintf(itemText, sizeof(itemText)/sizeof(wchar_t), L"%ls %ls", 
                     wideName, I18n_GetStringW(IDS_DEFAULT_MARKER));
         } else {
             wcscpy(itemText, wideName);
