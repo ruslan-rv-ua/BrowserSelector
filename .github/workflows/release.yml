@@ -82,17 +82,3 @@ jobs:
           prerelease: ${{ contains(github.ref, '-alpha') || contains(github.ref, '-beta') || contains(github.ref, '-rc') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Update Scoop bucket
-        if: ${{ !contains(github.ref, '-alpha') && !contains(github.ref, '-beta') && !contains(github.ref, '-rc') }}
-        uses: peter-evans/repository-dispatch@v3
-        with:
-          token: ${{ secrets.SCOOP_BUCKET_TOKEN }}
-          repository: ruslan-rv-ua/scoop-bucket
-          event-type: update-manifest
-          client-payload: |
-            {
-              "version": "${{ steps.get_version.outputs.VERSION }}",
-              "hash": "${{ steps.package.outputs.HASH }}",
-              "url": "https://github.com/ruslan-rv-ua/BrowserSelector/releases/download/v${{ steps.get_version.outputs.VERSION }}/BrowserSelector-${{ steps.get_version.outputs.VERSION }}-win64.zip"
-            }
