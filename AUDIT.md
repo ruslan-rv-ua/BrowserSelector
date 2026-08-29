@@ -9,23 +9,7 @@ re-investigated.
 
 ---
 
-## 1. README no longer matches the code — MEDIUM
-
-**Where:** [`README.md:160`](README.md#L160) and [`README.md:188`](README.md#L188)
-
-Both still document the clipboard command as `echo {url} | clip`. The space before
-the pipe was removed from the default configuration because `echo` copied it into
-the clipboard along with the URL; the current default is `echo {url}| clip`.
-
-**Direction:** update both occurrences, and re-check the surrounding examples
-against the shipped `config.json` while there. The
-`powershell -Command "Write-Output {url}"` example on
-[`README.md:191`](README.md#L191) is correct again now that escaping is
-quote-aware.
-
----
-
-## 2. Unsafe registry read in `IsDefaultBrowser` — MEDIUM
+## 1. Unsafe registry read in `IsDefaultBrowser` — MEDIUM
 
 **Where:** [`src/registry/registry.c:194`](src/registry/registry.c#L194) and
 [`src/registry/registry.c:206`](src/registry/registry.c#L206)
@@ -52,7 +36,7 @@ a tidiness matter, unlike the two reads above.
 
 ---
 
-## 3. No automated tests — MEDIUM
+## 2. No automated tests — MEDIUM
 
 There are no tests in the repository. Every defect fixed in this round lived in
 pure, GUI-free logic that is straightforward to test directly:
@@ -78,6 +62,7 @@ branch merged with `--no-ff`; user-visible entries are also in
 
 | Finding | Commit |
 |---|---|
+| README documented a clipboard command, default index and `file://` example the program no longer uses | `862f931` |
 | Wide arguments printed as a single character (`%s` in `swprintf`) | `c19b5f2` |
 | URL scheme never validated; non-web links reached the command | `1753fd8` |
 | Configuration save failures were silent in the settings window | `7cb25ef` |
