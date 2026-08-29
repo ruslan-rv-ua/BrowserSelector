@@ -11,6 +11,11 @@
 #define APP_NAME "BrowserSelector"
 #define APP_DESC "Browser Selector"
 
+// Wide spelling of a narrow literal, so a key or value name below keeps a
+// single definition while the W registry API still gets the UTF-16 it expects.
+#define AS_WIDE_(s) L##s
+#define AS_WIDE(s) AS_WIDE_(s)
+
 // subKey/valueName are ASCII constants; value may contain the exe path,
 // which is UTF-8 — write through the wide API so non-ASCII paths land in
 // the registry intact.
@@ -45,7 +50,45 @@ static BOOL SetRegistryValue(HKEY hKey, const char* subKey, const char* valueNam
 }
 
 static BOOL DeleteRegistryKey(HKEY hKey, const char* subKey) {
-    return RegDeleteTreeA(hKey, subKey) == ERROR_SUCCESS;
+    wchar_t wideSubKey[256];
+
+    if (!Utf8ToWide(subKey, wideSubKey, 256)) {
+        return FALSE;
+    }
+
+    return RegDeleteTreeW(hKey, wideSubKey) == ERROR_SUCCESS;
+}
+
+// Read a REG_SZ value as UTF-8. RegQueryValueExW does not promise the data it
+// returns is NUL-terminated, so terminate it at the size the registry reports,
+// and refuse a value stored under any other type.
+static BOOL ReadRegistryString(HKEY hKey, const wchar_t* subKey, const wchar_t* valueName,
+                               char* out, int outBytes) {
+    HKEY hSubKey;
+    if (RegOpenKeyExW(hKey, subKey, 0, KEY_READ, &hSubKey) != ERROR_SUCCESS) {
+        return FALSE;
+    }
+
+    wchar_t wideValue[256];
+    DWORD type = 0;
+    DWORD size = sizeof(wideValue);
+    LONG result = RegQueryValueExW(hSubKey, valueName, NULL, &type,
+                                   (LPBYTE)wideValue, &size);
+    RegCloseKey(hSubKey);
+
+    if (result != ERROR_SUCCESS || type != REG_SZ) {
+        return FALSE;
+    }
+
+    // Terminate at the end of what the registry returned, keeping the index
+    // inside the buffer in case the value filled it without a terminator.
+    DWORD chars = size / sizeof(wchar_t);
+    if (chars >= ARRAYSIZE(wideValue)) {
+        chars = ARRAYSIZE(wideValue) - 1;
+    }
+    wideValue[chars] = L'\0';
+
+    return WideToUtf8(wideValue, out, outBytes) > 0;
 }
 
 BOOL RegisterAsBrowser(const char* exePath) {
@@ -150,8 +193,8 @@ BOOL UnregisterAsBrowser(void) {
     
     // Delete from RegisteredApplications
     HKEY hKey;
-    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\RegisteredApplications", 0, KEY_WRITE, &hKey) == ERROR_SUCCESS) {
-        RegDeleteValueA(hKey, APP_NAME);
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\RegisteredApplications", 0, KEY_WRITE, &hKey) == ERROR_SUCCESS) {
+        RegDeleteValueW(hKey, AS_WIDE(APP_NAME));
         RegCloseKey(hKey);
     }
     
@@ -166,55 +209,40 @@ BOOL UnregisterAsBrowser(void) {
 }
 
 BOOL IsRegisteredAsBrowser(void) {
-    char keyPath[256];
     HKEY hKey;
-    
-    snprintf(keyPath, sizeof(keyPath), "Software\\Classes\\%s", APP_NAME);
-    LONG result = RegOpenKeyExA(HKEY_CURRENT_USER, keyPath, 0, KEY_READ, &hKey);
-    
+
+    LONG result = RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Classes\\" AS_WIDE(APP_NAME),
+                                0, KEY_READ, &hKey);
+
     if (result == ERROR_SUCCESS) {
         RegCloseKey(hKey);
         return TRUE;
     }
-    
+
     return FALSE;
 }
 
+// The user has to have picked BrowserSelector for both http and https for it to
+// be the default browser.
 BOOL IsDefaultBrowser(void) {
-    char currentDefault[256];
-    DWORD bufferSize = sizeof(currentDefault);
-    HKEY hKey;
-    
-    // Check http default
-    LONG result = RegOpenKeyExA(HKEY_CURRENT_USER, 
-                                "Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice",
-                                0, KEY_READ, &hKey);
-    
-    if (result == ERROR_SUCCESS) {
-        result = RegQueryValueExA(hKey, "ProgId", NULL, NULL, 
-                                 (LPBYTE)currentDefault, &bufferSize);
-        RegCloseKey(hKey);
-        
-        if (result == ERROR_SUCCESS && strcmp(currentDefault, APP_NAME) == 0) {
-            // Check https as well
-            bufferSize = sizeof(currentDefault);
-            result = RegOpenKeyExA(HKEY_CURRENT_USER,
-                                  "Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice",
-                                  0, KEY_READ, &hKey);
-            
-            if (result == ERROR_SUCCESS) {
-                result = RegQueryValueExA(hKey, "ProgId", NULL, NULL,
-                                         (LPBYTE)currentDefault, &bufferSize);
-                RegCloseKey(hKey);
-                
-                if (result == ERROR_SUCCESS && strcmp(currentDefault, APP_NAME) == 0) {
-                    return TRUE;
-                }
-            }
-        }
+    static const wchar_t httpUserChoice[] =
+        L"Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice";
+    static const wchar_t httpsUserChoice[] =
+        L"Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice";
+
+    char progId[256];
+
+    if (!ReadRegistryString(HKEY_CURRENT_USER, httpUserChoice, L"ProgId", progId, sizeof(progId))
+        || strcmp(progId, APP_NAME) != 0) {
+        return FALSE;
     }
-    
-    return FALSE;
+
+    if (!ReadRegistryString(HKEY_CURRENT_USER, httpsUserChoice, L"ProgId", progId, sizeof(progId))
+        || strcmp(progId, APP_NAME) != 0) {
+        return FALSE;
+    }
+
+    return TRUE;
 }
 
 void SetAsDefaultBrowser(void) {
